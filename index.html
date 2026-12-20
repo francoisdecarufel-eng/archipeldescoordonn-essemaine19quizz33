@@ -1,0 +1,2297 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>L'Archipel des Coordonnées — Aventure Mathématique PFEQ</title>
+  <!-- Tailwind CSS pour la mise en page fluide et responsive -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Polices ludiques et très lisibles -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <!-- Tone.js pour la synthèse sonore ludique (sans URL audio externe) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+  <style>
+    /* Variables et thème Îles au Trésor */
+    :root {
+      --ocean-deep: #075985;
+      --ocean-mid: #0284c7;
+      --ocean-light: #38bdf8;
+      --sand-bg: #fff8e7;
+      --parchment: #fef3d6;
+      --wood-dark: #5c3415;
+      --wood-mid: #8c5223;
+      --gold: #f59e0b;
+      --gold-light: #fcd34d;
+      --emerald: #059669;
+      --ruby: #dc2626;
+      --ink: #1e293b;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Nunito', 'Trebuchet MS', system-ui, -apple-system, sans-serif;
+      color: var(--ink);
+      min-height: 100vh;
+      overflow-x: hidden;
+      background:
+        radial-gradient(circle at 12% 15%, rgba(125, 211, 252, 0.35) 0%, transparent 45%),
+        radial-gradient(circle at 88% 82%, rgba(56, 189, 248, 0.28) 0%, transparent 40%),
+        linear-gradient(160deg, #0c4a6e 0%, #0369a1 45%, #0e7490 100%);
+    }
+
+    .font-display {
+      font-family: 'Fredoka', 'Nunito', 'Trebuchet MS', sans-serif;
+    }
+
+    /* Motif discret de vagues d'océan en arrière-plan */
+    .ocean-pattern {
+      background-image: url("data:image/svg+xml,%3Csvg width='120' height='24' viewBox='0 0 120 24' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 12 Q15 4 30 12 T60 12 T90 12 T120 12' fill='none' stroke='rgba(255,255,255,0.08)' stroke-width='2'/%3E%3C/svg%3E");
+      background-size: 120px 24px;
+      animation: waveDrift 14s linear infinite;
+    }
+
+    @keyframes waveDrift {
+      from { background-position: 0 0; }
+      to { background-position: 120px 0; }
+    }
+
+    /* Carte parchemin premium */
+    .parchment-card {
+      background: linear-gradient(180deg, #fffdf7 0%, #fef7e4 100%);
+      border: 3px solid #d9b97e;
+      box-shadow:
+        0 10px 25px rgba(7, 37, 56, 0.35),
+        inset 0 2px 0 rgba(255, 255, 255, 0.9);
+      border-radius: 1.5rem;
+    }
+
+    /* Cadre en bois autour de la carte SVG */
+    .map-frame {
+      background: linear-gradient(135deg, #fffef9 0%, #faf0d7 100%);
+      border: 3px solid #b88a4a;
+      box-shadow: inset 0 2px 10px rgba(92, 52, 21, 0.12);
+      border-radius: 1.25rem;
+    }
+
+    /* Boutons style jeu vidéo 3D tactiles */
+    .btn-game {
+      position: relative;
+      font-family: 'Fredoka', 'Nunito', sans-serif;
+      border-radius: 1rem;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.15s ease;
+      cursor: pointer;
+      user-select: none;
+    }
+    .btn-game:active:not(:disabled) {
+      transform: translateY(3px);
+    }
+    .btn-game:disabled {
+      cursor: not-allowed;
+      opacity: 0.92;
+    }
+
+    .btn-gold {
+      background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%);
+      color: #451a03;
+      border: 2px solid #b45309;
+      box-shadow: 0 5px 0 #92400e, 0 8px 18px rgba(0, 0, 0, 0.25);
+    }
+    .btn-gold:hover:not(:disabled) { filter: brightness(1.06); }
+    .btn-gold:active:not(:disabled) { box-shadow: 0 2px 0 #92400e; }
+
+    .btn-emerald {
+      background: linear-gradient(180deg, #34d399 0%, #059669 100%);
+      color: #ffffff;
+      border: 2px solid #047857;
+      box-shadow: 0 5px 0 #065f46, 0 8px 18px rgba(0, 0, 0, 0.22);
+    }
+    .btn-emerald:hover:not(:disabled) { filter: brightness(1.06); }
+    .btn-emerald:active:not(:disabled) { box-shadow: 0 2px 0 #065f46; }
+
+    .btn-sky {
+      background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+      color: #ffffff;
+      border: 2px solid #0369a1;
+      box-shadow: 0 4px 0 #075985, 0 6px 12px rgba(0, 0, 0, 0.18);
+    }
+    .btn-sky:hover:not(:disabled) { filter: brightness(1.06); }
+    .btn-sky:active:not(:disabled) { box-shadow: 0 1px 0 #075985; }
+
+    .btn-hint {
+      background: linear-gradient(180deg, #fef08a 0%, #facc15 100%);
+      color: #422006;
+      border: 2px solid #ca8a04;
+      box-shadow: 0 3px 0 #a16207;
+    }
+    .btn-hint:hover:not(:disabled) { filter: brightness(1.04); }
+    .btn-hint:active:not(:disabled) { box-shadow: 0 1px 0 #a16207; }
+
+    /* Boutons de choix QCM */
+    .choice-btn {
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      border: 2.5px solid #cbd5e1;
+      box-shadow: 0 4px 0 #94a3b8;
+      border-radius: 1rem;
+      transition: all 0.14s ease;
+      cursor: pointer;
+    }
+    .choice-btn:hover:not(:disabled) {
+      border-color: #0284c7;
+      background: linear-gradient(180deg, #f0f9ff 0%, #e0f2fe 100%);
+      box-shadow: 0 4px 0 #0284c7;
+      transform: translateY(-1px);
+    }
+    .choice-btn:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #0284c7;
+    }
+    .choice-btn.choice-correct {
+      background: linear-gradient(180deg, #d1fae5 0%, #a7f3d0 100%);
+      border-color: #059669;
+      box-shadow: 0 4px 0 #047857;
+      color: #064e3b;
+      animation: popSuccess 0.42s ease;
+    }
+    .choice-btn.choice-wrong {
+      background: linear-gradient(180deg, #fee2e2 0%, #fecaca 100%);
+      border-color: #dc2626;
+      box-shadow: 0 4px 0 #b91c1c;
+      color: #7f1d1d;
+      animation: shakeWrong 0.42s ease;
+    }
+    .choice-btn.choice-dim {
+      opacity: 0.55;
+      filter: grayscale(0.2);
+    }
+
+    @keyframes popSuccess {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.03); }
+      100% { transform: scale(1); }
+    }
+    @keyframes shakeWrong {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes pulseRing {
+      0% { r: 16; opacity: 0.9; stroke-width: 4; }
+      100% { r: 30; opacity: 0; stroke-width: 1.5; }
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    @keyframes dashDraw {
+      to { stroke-dashoffset: 0; }
+    }
+
+    .animate-slide-up { animation: slideUp 0.35s ease-out forwards; }
+    .animate-float { animation: floatSlow 3.2s ease-in-out infinite; }
+
+    .svg-pulse-ring {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: pulseRing 1.25s ease-out infinite;
+    }
+
+    .svg-dash-animate {
+      stroke-dasharray: 8 6;
+      stroke-dashoffset: 240;
+      animation: dashDraw 1.2s ease-out forwards;
+    }
+
+    /* Surlignage interactif quand l'élève survole la légende */
+    .legend-item {
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+    .legend-item:hover {
+      transform: translateY(-1px);
+      border-color: #f59e0b;
+      box-shadow: 0 3px 8px rgba(245, 158, 11, 0.25);
+    }
+
+    .map-token {
+      transition: transform 0.2s ease, filter 0.2s ease;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    .map-token.is-highlighted {
+      transform: scale(1.24);
+      filter: drop-shadow(0 0 8px rgba(245, 158, 11, 0.95));
+    }
+
+    /* Barre de progression brillante */
+    .progress-fill {
+      background: linear-gradient(90deg, #fbbf24 0%, #f59e0b 50%, #34d399 100%);
+      transition: width 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    /* Scrollbar douce pour la fenêtre de révision */
+    .custom-scroll::-webkit-scrollbar { width: 8px; }
+    .custom-scroll::-webkit-scrollbar-track { background: #fef3d6; border-radius: 99px; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: #d9a05b; border-radius: 99px; }
+  </style>
+</head>
+<body class="ocean-pattern antialiased">
+
+  <!-- Canevas de confettis et pièces d'or -->
+  <canvas id="confetti-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-50"></canvas>
+
+  <!-- Toast de changement d'île -->
+  <div id="island-toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-40 pointer-events-none opacity-0 transition-all duration-300 transform -translate-y-4">
+    <div class="bg-amber-950/95 text-amber-100 border-2 border-amber-400 rounded-full px-6 py-2.5 shadow-2xl flex items-center gap-3 font-display text-base sm:text-lg">
+      <span id="island-toast-icon" class="w-6 h-6 inline-flex items-center justify-center"></span>
+      <span id="island-toast-text">Cap sur une nouvelle île !</span>
+    </div>
+  </div>
+
+  <!-- Conteneur principal centré -->
+  <div class="relative z-10 max-w-6xl mx-auto px-3 sm:px-5 py-4 sm:py-6 min-h-screen flex flex-col">
+
+    <!-- ============================================================ -->
+    <!-- ÉCRAN D'ACCUEIL                                              -->
+    <!-- ============================================================ -->
+    <section id="start-screen" class="flex-1 flex items-center justify-center py-4">
+      <div class="parchment-card w-full max-w-3xl p-6 sm:p-10 text-center animate-slide-up">
+        <!-- Badge PFEQ -->
+        <div class="inline-flex items-center gap-2 bg-sky-100 text-sky-900 border-2 border-sky-300 rounded-full px-4 py-1 text-xs sm:text-sm font-extrabold uppercase tracking-wide mb-4">
+          <span>🧭</span> PFEQ · 2e cycle (3e – 4e année)
+        </div>
+
+        <!-- Illustration d'accueil SVG originale -->
+        <div class="flex justify-center mb-4">
+          <div class="animate-float w-36 h-28 sm:w-44 sm:h-32">
+            <svg viewBox="0 0 200 140" class="w-full h-full drop-shadow-md" aria-label="Île au trésor cartésienne">
+              <!-- Eau turquoise -->
+              <ellipse cx="100" cy="112" rx="88" ry="20" fill="#38bdf8" opacity="0.55" />
+              <!-- Sable de l'île -->
+              <path d="M28 110 Q55 72 100 72 Q145 72 172 110 Q100 128 28 110 Z" fill="#fcd34d" stroke="#b45309" stroke-width="2.5" />
+              <!-- Petite colline herbeuse -->
+              <path d="M58 98 Q85 74 125 82 Q138 86 142 98 Z" fill="#34d399" stroke="#047857" stroke-width="2" />
+              <!-- Quadrillage discret sur l'île -->
+              <g stroke="#d97706" stroke-width="1" opacity="0.35">
+                <line x1="65" y1="90" x2="135" y2="90" />
+                <line x1="55" y1="102" x2="145" y2="102" />
+                <line x1="85" y1="80" x2="85" y2="112" />
+                <line x1="115" y1="80" x2="115" y2="112" />
+              </g>
+              <!-- Palmier -->
+              <path d="M72 95 Q64 62 56 42" fill="none" stroke="#92400e" stroke-width="6" stroke-linecap="round" />
+              <path d="M56 42 Q34 32 24 46 Q42 42 56 42 Z" fill="#10b981" stroke="#065f46" stroke-width="1.5" />
+              <path d="M56 42 Q40 20 62 18 Q60 32 56 42 Z" fill="#34d399" stroke="#065f46" stroke-width="1.5" />
+              <path d="M56 42 Q76 22 90 36 Q70 40 56 42 Z" fill="#10b981" stroke="#065f46" stroke-width="1.5" />
+              <path d="M56 42 Q78 44 82 58 Q66 50 56 42 Z" fill="#059669" stroke="#065f46" stroke-width="1.5" />
+              <!-- Coffre doré -->
+              <g transform="translate(106, 70)">
+                <rect x="0" y="14" width="38" height="22" rx="3" fill="#b45309" stroke="#451a03" stroke-width="2" />
+                <path d="M0 14 Q19 -2 38 14 Z" fill="#d97706" stroke="#451a03" stroke-width="2" />
+                <rect x="0" y="13" width="38" height="5" fill="#fbbf24" stroke="#92400e" stroke-width="1.5" />
+                <rect x="15" y="12" width="8" height="9" rx="1.5" fill="#fef08a" stroke="#92400e" stroke-width="1.5" />
+                <circle cx="19" cy="16.5" r="1.5" fill="#451a03" />
+              </g>
+              <!-- Drapeau X marque le point -->
+              <g transform="translate(152, 48)">
+                <line x1="0" y1="0" x2="0" y2="54" stroke="#451a03" stroke-width="3" stroke-linecap="round" />
+                <path d="M0 2 L28 11 L0 22 Z" fill="#ef4444" stroke="#7f1d1d" stroke-width="1.5" />
+                <circle cx="9" cy="12" r="3" fill="#fef08a" />
+              </g>
+              <!-- Étoiles scintillantes -->
+              <path d="M126 30 L129 38 L137 41 L129 44 L126 52 L123 44 L115 41 L123 38 Z" fill="#fde047" stroke="#ca8a04" stroke-width="1" />
+              <circle cx="34" cy="24" r="3" fill="#fef08a" />
+            </svg>
+          </div>
+        </div>
+
+        <h1 class="font-display text-3xl sm:text-5xl font-bold text-amber-950 leading-tight mb-3">
+          L'Archipel des Coordonnées
+        </h1>
+        <p class="text-slate-700 text-base sm:text-lg font-bold max-w-xl mx-auto mb-6">
+          Explore 4 îles mystérieuses et résous <span class="text-amber-700">20 défis de repérage</span> pour découvrir le grand trésor du Capitaine&nbsp;!
+        </p>
+
+        <!-- Les 4 îles -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 mb-6 text-left">
+          <div class="bg-white/85 border-2 border-amber-300 rounded-2xl p-3">
+            <div class="text-xs font-extrabold text-amber-700 uppercase">Île 1 · Q1–Q5</div>
+            <div class="font-display font-semibold text-slate-800 text-sm leading-snug mt-0.5">Baie des Cases</div>
+            <div class="text-xs text-slate-500 mt-0.5">Grilles et boussole</div>
+          </div>
+          <div class="bg-white/85 border-2 border-sky-300 rounded-2xl p-3">
+            <div class="text-xs font-extrabold text-sky-700 uppercase">Île 2 · Q6–Q10</div>
+            <div class="font-display font-semibold text-slate-800 text-sm leading-snug mt-0.5">Cap Cartésien</div>
+            <div class="text-xs text-slate-500 mt-0.5">Couples (x, y)</div>
+          </div>
+          <div class="bg-white/85 border-2 border-emerald-300 rounded-2xl p-3">
+            <div class="text-xs font-extrabold text-emerald-700 uppercase">Île 3 · Q11–Q15</div>
+            <div class="font-display font-semibold text-slate-800 text-sm leading-snug mt-0.5">Archipel Boussole</div>
+            <div class="text-xs text-slate-500 mt-0.5">Trajets et bonds de 2</div>
+          </div>
+          <div class="bg-white/85 border-2 border-purple-300 rounded-2xl p-3">
+            <div class="text-xs font-extrabold text-purple-700 uppercase">Île 4 · Q16–Q20</div>
+            <div class="font-display font-semibold text-slate-800 text-sm leading-snug mt-0.5">Récif Géomètres</div>
+            <div class="text-xs text-slate-500 mt-0.5">Figures et équivalences</div>
+          </div>
+        </div>
+
+        <!-- Règle d'or visuelle -->
+        <div class="bg-amber-100/90 border-2 border-dashed border-amber-500 rounded-2xl px-4 py-3 mb-7 flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-5 text-sm sm:text-base font-bold text-amber-950">
+          <span>💡 <strong>Règle d'or (x, y) :</strong></span>
+          <span class="inline-flex items-center gap-1.5 bg-white px-3 py-1 rounded-full border border-sky-300 text-sky-900">1️⃣ Horizontal <span class="text-sky-600">(→ x)</span></span>
+          <span class="inline-flex items-center gap-1.5 bg-white px-3 py-1 rounded-full border border-rose-300 text-rose-900">2️⃣ Vertical <span class="text-rose-600">(↑ y)</span></span>
+        </div>
+
+        <!-- Bouton de démarrage -->
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+          <button id="btn-start" type="button" class="btn-game btn-gold text-xl sm:text-2xl px-10 py-4 w-full sm:w-auto flex items-center justify-center gap-3">
+            <span>⚓</span>
+            <span>Lever l'ancre&nbsp;!</span>
+          </button>
+        </div>
+
+        <p class="text-xs font-bold text-slate-500 mt-5">
+          Astuce clavier : touches <kbd class="px-1.5 py-0.5 bg-slate-200 rounded border border-slate-300 text-slate-700">1–4</kbd> pour répondre, <kbd class="px-1.5 py-0.5 bg-slate-200 rounded border border-slate-300 text-slate-700">H</kbd> pour un indice et <kbd class="px-1.5 py-0.5 bg-slate-200 rounded border border-slate-300 text-slate-700">Entrée</kbd> pour continuer.
+        </p>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- INTERFACE DE JEU PRINCIPALE                                  -->
+    <!-- ============================================================ -->
+    <main id="game-container" class="hidden flex-1 flex flex-col gap-3 sm:gap-4">
+
+      <!-- Barre de statut HUD -->
+      <header class="parchment-card px-4 py-3 sm:px-5 sm:py-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-2 sm:gap-4 mb-2.5">
+          <!-- Titre + Île courante -->
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-9 h-9 rounded-xl bg-amber-400 border-2 border-amber-700 flex items-center justify-center text-lg shadow-sm shrink-0">🧭</div>
+            <div class="min-w-0">
+              <div class="font-display font-bold text-amber-950 text-base sm:text-lg leading-tight truncate" id="hud-island-name">
+                Île 1 : Baie des Cases
+              </div>
+              <div class="text-xs font-extrabold text-sky-800 truncate" id="hud-concept">
+                Repérage sur grille et boussole
+              </div>
+            </div>
+          </div>
+
+          <!-- Score, série, audio, recommencer -->
+          <div class="flex items-center gap-2 flex-wrap">
+            <div class="bg-amber-100 border-2 border-amber-400 rounded-xl px-3 py-1 flex items-center gap-1.5 font-display font-bold text-amber-950 text-sm sm:text-base" title="Score actuel">
+              <span>🪙</span>
+              <span id="hud-score">0</span>
+              <span class="text-xs font-bold text-amber-700">/ 20</span>
+            </div>
+
+            <div id="hud-streak-box" class="bg-orange-100 border-2 border-orange-400 rounded-xl px-2.5 py-1 flex items-center gap-1 font-display font-bold text-orange-800 text-sm sm:text-base transition-transform" title="Série de bonnes réponses">
+              <span>🔥</span>
+              <span id="hud-streak">0</span>
+            </div>
+
+            <button id="btn-sound" type="button" class="btn-game bg-white border-2 border-slate-300 shadow-[0_3px_0_#94a3b8] text-slate-700 px-3 py-1.5 text-sm flex items-center gap-1.5" aria-label="Activer ou couper le son" title="Son">
+              <span id="sound-icon">🔊</span>
+              <span class="hidden sm:inline font-bold">Son</span>
+            </button>
+
+            <button id="btn-restart-hud" type="button" class="btn-game bg-rose-50 border-2 border-rose-300 shadow-[0_3px_0_#fda4af] text-rose-800 px-3 py-1.5 text-sm flex items-center gap-1.5" aria-label="Recommencer la partie" title="Recommencer">
+              <span>🔄</span>
+              <span class="hidden sm:inline font-bold">Recommencer</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Barre de progression maritime -->
+        <div class="flex items-center gap-3">
+          <div class="text-xs font-extrabold text-slate-600 whitespace-nowrap w-16" id="hud-progress-label">1 / 20</div>
+          <div class="relative flex-1 h-4 bg-sky-100 rounded-full border-2 border-sky-300 overflow-visible">
+            <div id="hud-progress-fill" class="progress-fill h-full rounded-full" style="width: 5%;"></div>
+            <!-- Petit navire qui suit la progression -->
+            <div id="hud-progress-ship" class="absolute -top-3.5 transition-all duration-500 ease-out pointer-events-none select-none text-lg" style="left: 2%; transform: translateX(-50%);" aria-hidden="true">⛵</div>
+          </div>
+          <!-- Petites icônes des 4 îles -->
+          <div class="hidden sm:flex items-center gap-1.5" aria-hidden="true">
+            <span class="island-dot w-3 h-3 rounded-full bg-amber-400 border border-amber-700 transition-transform" data-island="0" title="Île 1"></span>
+            <span class="island-dot w-3 h-3 rounded-full bg-slate-200 border border-slate-400 transition-transform" data-island="1" title="Île 2"></span>
+            <span class="island-dot w-3 h-3 rounded-full bg-slate-200 border border-slate-400 transition-transform" data-island="2" title="Île 3"></span>
+            <span class="island-dot w-3 h-3 rounded-full bg-slate-200 border border-slate-400 transition-transform" data-island="3" title="Île 4"></span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Zone principale : Carte (gauche) + Question (droite) -->
+      <div class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4 items-stretch">
+
+        <!-- Panneau de la Carte / Plan Cartésien SVG -->
+        <section class="lg:col-span-7 parchment-card p-3 sm:p-4 flex flex-col">
+          <!-- En-tête de la carte -->
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5 px-1">
+            <h2 id="map-title" class="font-display font-bold text-lg sm:text-xl text-amber-950 flex items-center gap-2">
+              <span>🗺️</span> Carte de la Baie des Cases
+            </h2>
+            <div class="flex items-center gap-2">
+              <span id="map-mode-badge" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-sky-100 text-sky-900 border border-sky-300">
+                Grille A–F × 1–5
+              </span>
+              <span id="map-scale-badge" class="hidden text-xs font-extrabold px-2.5 py-1 rounded-full bg-amber-200 text-amber-950 border border-amber-500 animate-pulse">
+                Bonds de 2&nbsp;!
+              </span>
+            </div>
+          </div>
+
+          <!-- Cadre SVG parfaitement fluide -->
+          <div class="map-frame p-2 sm:p-3 flex-1 flex items-center justify-center">
+            <svg id="map-svg" viewBox="0 0 600 490" class="w-full h-auto max-h-[430px] sm:max-h-[470px] select-none" role="img" aria-label="Carte interactive du défi mathématique"></svg>
+          </div>
+
+          <!-- Légende interactive -->
+          <div class="mt-2.5 px-1">
+            <div class="text-[11px] font-extrabold uppercase tracking-wider text-amber-800 mb-1.5 flex items-center justify-between">
+              <span>Légende de la carte</span>
+              <span class="text-slate-500 normal-case font-bold hidden sm:inline">Survole un élément pour le repérer</span>
+            </div>
+            <div id="map-legend" class="flex flex-wrap gap-2"></div>
+          </div>
+        </section>
+
+        <!-- Panneau Question / Indices / QCM / Rétroaction -->
+        <section class="lg:col-span-5 parchment-card p-4 sm:p-5 flex flex-col justify-between gap-3">
+          <div class="flex flex-col gap-3">
+            <!-- Étiquette question + difficulte -->
+            <div class="flex items-center justify-between gap-2">
+              <span id="q-number-badge" class="font-display font-bold text-sm px-3 py-1 rounded-full bg-amber-900 text-amber-100">
+                Question 1 sur 20
+              </span>
+              <span id="q-skill-badge" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-300">
+                Repérage
+              </span>
+            </div>
+
+            <!-- Énoncé de la question -->
+            <div class="bg-white border-2 border-amber-200 rounded-2xl p-3.5 sm:p-4 shadow-sm">
+              <p id="q-text" class="text-slate-800 font-extrabold text-base sm:text-lg leading-relaxed"></p>
+            </div>
+
+            <!-- Bouton Indice + Boîte d'indice -->
+            <div>
+              <button id="btn-hint" type="button" class="btn-game btn-hint px-4 py-2 text-sm sm:text-base flex items-center gap-2 w-auto">
+                <span>💡</span>
+                <span id="btn-hint-label">Afficher un indice</span>
+              </button>
+              <div id="hint-box" class="hidden mt-2.5 bg-yellow-50 border-2 border-yellow-400 rounded-2xl px-3.5 py-2.5 text-sm font-bold text-yellow-950 leading-snug animate-slide-up"></div>
+            </div>
+
+            <!-- Les 4 choix de réponses QCM -->
+            <div id="choices-container" class="flex flex-col gap-2.5 mt-1" role="group" aria-label="Choix de réponses"></div>
+          </div>
+
+          <!-- Rétroaction immédiate + Bouton suivant -->
+          <div id="feedback-panel" class="hidden flex-col gap-3 mt-1 animate-slide-up">
+            <div id="feedback-box" class="rounded-2xl p-3.5 sm:p-4 border-2 text-sm sm:text-base leading-snug">
+              <div id="feedback-title" class="font-display font-bold text-lg mb-1 flex items-center gap-2"></div>
+              <p id="feedback-text" class="font-bold text-slate-800"></p>
+            </div>
+            <button id="btn-next" type="button" class="btn-game btn-emerald w-full py-3.5 px-6 text-lg sm:text-xl flex items-center justify-center gap-2">
+              <span id="btn-next-label">Question suivante</span>
+              <span>➜</span>
+            </button>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- ============================================================ -->
+    <!-- ÉCRAN DE VICTOIRE / BILAN FINAL                              -->
+    <!-- ============================================================ -->
+    <section id="victory-screen" class="hidden flex-1 flex items-center justify-center py-4">
+      <div class="parchment-card w-full max-w-3xl p-6 sm:p-9 text-center animate-slide-up">
+        <!-- Coffre au trésor ouvert SVG -->
+        <div class="flex justify-center mb-3">
+          <div class="animate-float w-36 h-28">
+            <svg viewBox="0 0 180 130" class="w-full h-full drop-shadow-lg" aria-label="Coffre au trésor ouvert">
+              <!-- Halo doré -->
+              <circle cx="90" cy="65" r="52" fill="#fde047" opacity="0.3" />
+              <!-- Couvercle ouvert -->
+              <path d="M36 56 L48 22 Q90 8 132 22 L144 56 Z" fill="#b45309" stroke="#451a03" stroke-width="3" />
+              <path d="M46 48 L56 26 Q90 16 124 26 L134 48 Z" fill="#78350f" />
+              <!-- Tas de pièces d'or -->
+              <g>
+                <ellipse cx="90" cy="58" rx="44" ry="16" fill="#f59e0b" />
+                <circle cx="62" cy="56" r="8" fill="#fde047" stroke="#b45309" stroke-width="1.5" />
+                <circle cx="76" cy="50" r="9" fill="#facc15" stroke="#b45309" stroke-width="1.5" />
+                <circle cx="92" cy="48" r="10" fill="#fde047" stroke="#b45309" stroke-width="1.5" />
+                <circle cx="108" cy="52" r="9" fill="#facc15" stroke="#b45309" stroke-width="1.5" />
+                <circle cx="120" cy="57" r="8" fill="#fde047" stroke="#b45309" stroke-width="1.5" />
+                <!-- Diamant -->
+                <polygon points="90,26 102,42 90,54 78,42" fill="#38bdf8" stroke="#0369a1" stroke-width="2" />
+              </g>
+              <!-- Corps du coffre -->
+              <rect x="34" y="58" width="112" height="52" rx="6" fill="#d97706" stroke="#451a03" stroke-width="3" />
+              <rect x="34" y="58" width="112" height="10" fill="#fbbf24" stroke="#92400e" stroke-width="2" />
+              <rect x="52" y="58" width="10" height="52" fill="#fbbf24" stroke="#92400e" stroke-width="1.5" />
+              <rect x="118" y="58" width="10" height="52" fill="#fbbf24" stroke="#92400e" stroke-width="1.5" />
+              <!-- Serrure -->
+              <rect x="81" y="64" width="18" height="20" rx="3" fill="#fef08a" stroke="#92400e" stroke-width="2" />
+              <circle cx="90" cy="72" r="3" fill="#451a03" />
+              <path d="M88.5 72 L91.5 72 L92.5 79 L87.5 79 Z" fill="#451a03" />
+              <!-- Étincelles -->
+              <path d="M24 38 L27 46 L35 49 L27 52 L24 60 L21 52 L13 49 L21 46 Z" fill="#fde047" />
+              <path d="M154 28 L156 34 L162 36 L156 38 L154 44 L152 38 L146 36 L152 34 Z" fill="#fde047" />
+            </svg>
+          </div>
+        </div>
+
+        <div class="inline-block bg-amber-200 border-2 border-amber-500 text-amber-950 font-display font-bold px-4 py-1 rounded-full text-sm mb-2" id="victory-rank">
+          Capitaine du Cap-Math
+        </div>
+        <h2 class="font-display text-3xl sm:text-4xl font-bold text-amber-950 mb-1">
+          Aventure terminée&nbsp;!
+        </h2>
+        <p id="victory-message" class="text-slate-700 font-bold text-base sm:text-lg mb-6"></p>
+
+        <!-- Statistiques principales -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
+          <div class="bg-white border-2 border-amber-300 rounded-2xl p-3">
+            <div class="text-xs font-extrabold text-amber-700 uppercase">Score</div>
+            <div class="font-display text-2xl sm:text-3xl font-bold text-amber-950 mt-0.5"><span id="stat-score">0</span>/20</div>
+          </div>
+          <div class="bg-white border-2 border-emerald-300 rounded-2xl p-3">
+            <div class="text-xs font-extrabold text-emerald-700 uppercase">Réussite</div>
+            <div class="font-display text-2xl sm:text-3xl font-bold text-emerald-900 mt-0.5"><span id="stat-percent">0</span>%</div>
+          </div>
+          <div class="bg-white border-2 border-orange-300 rounded-2xl p-3">
+            <div class="text-xs font-extrabold text-orange-700 uppercase">Meilleure série</div>
+            <div class="font-display text-2xl sm:text-3xl font-bold text-orange-800 mt-0.5">🔥 <span id="stat-streak">0</span></div>
+          </div>
+          <div class="bg-white border-2 border-sky-300 rounded-2xl p-3">
+            <div class="text-xs font-extrabold text-sky-700 uppercase">Indices utilisés</div>
+            <div class="font-display text-2xl sm:text-3xl font-bold text-sky-900 mt-0.5">💡 <span id="stat-hints">0</span></div>
+          </div>
+        </div>
+
+        <!-- Maîtrise par île -->
+        <div class="bg-white/90 border-2 border-amber-200 rounded-2xl p-4 text-left mb-6">
+          <h3 class="font-display font-bold text-base text-amber-950 mb-3">📊 Bilan de tes découvertes par île</h3>
+          <div id="victory-breakdown" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        </div>
+
+        <!-- Boutons d'action -->
+        <div class="flex flex-col sm:flex-row gap-3 justify-center">
+          <button id="btn-review" type="button" class="btn-game btn-sky px-6 py-3.5 text-lg flex items-center justify-center gap-2">
+            <span>📋</span>
+            <span>Revoir mes réponses</span>
+          </button>
+          <button id="btn-replay" type="button" class="btn-game btn-gold px-8 py-3.5 text-lg flex items-center justify-center gap-2">
+            <span>🔄</span>
+            <span>Rejouer l'aventure</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pied de page discret -->
+    <footer class="text-center text-sky-100/80 text-xs font-bold py-3 select-none">
+      Activité interactive conforme au PFEQ · Mathématique 2e cycle du primaire (repérage et plan cartésien)
+    </footer>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- MODALE DE CONFIRMATION : RECOMMENCER                         -->
+  <!-- ============================================================ -->
+  <div id="restart-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="parchment-card w-full max-w-md p-6 text-center animate-slide-up">
+      <div class="text-4xl mb-2">🧭</div>
+      <h3 class="font-display text-2xl font-bold text-amber-950 mb-2">Recommencer l'expédition&nbsp;?</h3>
+      <p class="text-slate-700 font-bold text-sm sm:text-base mb-6">
+        Ta progression actuelle et ton score seront remis à zéro. Veux-tu retourner à la question 1&nbsp;?
+      </p>
+      <div class="flex gap-3 justify-center">
+        <button id="btn-cancel-restart" type="button" class="btn-game bg-white border-2 border-slate-300 shadow-[0_4px_0_#94a3b8] text-slate-800 px-5 py-2.5 text-base flex-1">
+          Continuer
+        </button>
+        <button id="btn-confirm-restart" type="button" class="btn-game bg-rose-500 border-2 border-rose-700 shadow-[0_4px_0_#9f1239] text-white px-5 py-2.5 text-base flex-1">
+          Recommencer
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- MODALE DE RÉVISION DES 20 RÉPONSES                           -->
+  <!-- ============================================================ -->
+  <div id="review-modal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+    <div class="parchment-card w-full max-w-3xl max-h-[88vh] flex flex-col p-4 sm:p-6 animate-slide-up">
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b-2 border-amber-200">
+        <h3 class="font-display text-xl sm:text-2xl font-bold text-amber-950">📋 Journal de bord — Révision</h3>
+        <div class="flex items-center gap-2">
+          <button id="btn-filter-all" type="button" class="text-xs font-extrabold px-3 py-1.5 rounded-full bg-amber-900 text-amber-100 border border-amber-950">Toutes (20)</button>
+          <button id="btn-filter-wrong" type="button" class="text-xs font-extrabold px-3 py-1.5 rounded-full bg-white text-rose-800 border border-rose-300">À revoir</button>
+          <button id="btn-close-review" type="button" class="btn-game bg-slate-200 border border-slate-400 text-slate-800 px-3 py-1 text-sm ml-1">✕</button>
+        </div>
+      </div>
+      <div id="review-list" class="flex-1 overflow-y-auto custom-scroll py-3 pr-1 flex flex-col gap-2.5"></div>
+    </div>
+  </div>
+
+  <script>
+  (() => {
+    "use strict";
+
+    /* =====================================================================
+     * 1. BIBLIOTHÈQUE D'ICÔNES SVG VECTORIELLES (Zéro image externe)
+     *    Toutes centrées dans un viewBox 0 0 32 32 pour un rendu parfait.
+     * ===================================================================== */
+    const ICONS = {
+      chest: {
+        label: "Coffre au trésor",
+        color: "#f59e0b",
+        svg: `<rect x="4" y="13" width="24" height="14" rx="2.5" fill="#b45309" stroke="#451a03" stroke-width="2"/>
+              <path d="M4 13 Q16 3 28 13 Z" fill="#d97706" stroke="#451a03" stroke-width="2"/>
+              <rect x="4" y="12.5" width="24" height="3.5" fill="#fbbf24" stroke="#78350f" stroke-width="1"/>
+              <rect x="13" y="11" width="6" height="7" rx="1" fill="#fef08a" stroke="#78350f" stroke-width="1.2"/>
+              <circle cx="16" cy="14.5" r="1.2" fill="#451a03"/>`
+      },
+      palm: {
+        label: "Palmier",
+        color: "#10b981",
+        svg: `<path d="M16 28 Q14 19 16 11" fill="none" stroke="#92400e" stroke-width="4" stroke-linecap="round"/>
+              <path d="M16 12 Q8 7 4 14 Q10 12 16 12 Z" fill="#10b981" stroke="#065f46" stroke-width="1.2"/>
+              <path d="M16 12 Q9 3 18 4 Q17 8 16 12 Z" fill="#34d399" stroke="#065f46" stroke-width="1.2"/>
+              <path d="M16 12 Q24 5 28 13 Q22 12 16 12 Z" fill="#10b981" stroke="#065f46" stroke-width="1.2"/>
+              <path d="M16 12 Q24 14 25 20 Q20 16 16 12 Z" fill="#059669" stroke="#065f46" stroke-width="1.2"/>
+              <circle cx="14.5" cy="13.5" r="1.6" fill="#78350f"/>
+              <circle cx="17.8" cy="13.8" r="1.6" fill="#78350f"/>`
+      },
+      ship: {
+        label: "Navire pirate",
+        color: "#0284c7",
+        svg: `<path d="M4 20 L28 20 L24 27 L8 27 Z" fill="#92400e" stroke="#451a03" stroke-width="1.6"/>
+              <line x1="15" y1="6" x2="15" y2="20" stroke="#451a03" stroke-width="2"/>
+              <path d="M15 7 Q26 12 24 18 L15 18 Z" fill="#fef3c7" stroke="#92400e" stroke-width="1.3"/>
+              <path d="M14 9 L7 18 L14 18 Z" fill="#ffffff" stroke="#92400e" stroke-width="1.2"/>
+              <path d="M15 5 L20 7 L15 9 Z" fill="#ef4444"/>`
+      },
+      parrot: {
+        label: "Perroquet",
+        color: "#ef4444",
+        svg: `<path d="M18 6 C23 6 24 12 22 17 L19 27 L15 26 L16 19 C11 19 9 13 13 8 C14 6.5 16 6 18 6 Z" fill="#ef4444" stroke="#7f1d1d" stroke-width="1.4"/>
+              <path d="M19 14 Q24 16 22 23 L17 20 Z" fill="#10b981" stroke="#065f46" stroke-width="1.2"/>
+              <path d="M12 10 L7 12 L11 14 Z" fill="#fbbf24" stroke="#92400e" stroke-width="1.2"/>
+              <circle cx="15" cy="10" r="1.4" fill="#1e293b"/>
+              <path d="M17 6 Q19 2 22 5" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round"/>`
+      },
+      anchor: {
+        label: "Ancre",
+        color: "#475569",
+        svg: `<circle cx="16" cy="7" r="3" fill="none" stroke="#334155" stroke-width="2.4"/>
+              <line x1="16" y1="10" x2="16" y2="26" stroke="#334155" stroke-width="2.8" stroke-linecap="round"/>
+              <line x1="10" y1="13.5" x2="22" y2="13.5" stroke="#334155" stroke-width="2.6" stroke-linecap="round"/>
+              <path d="M7 20 Q8 27 16 27 Q24 27 25 20" fill="none" stroke="#334155" stroke-width="2.8" stroke-linecap="round"/>
+              <polygon points="5,20 9,18 9,23" fill="#334155"/>
+              <polygon points="27,20 23,18 23,23" fill="#334155"/>`
+      },
+      lighthouse: {
+        label: "Phare",
+        color: "#e11d48",
+        svg: `<polygon points="11,27 21,27 19,11 13,11" fill="#ffffff" stroke="#334155" stroke-width="1.5"/>
+              <polygon points="11.6,23 20.4,23 19.9,19 12.1,19" fill="#ef4444"/>
+              <polygon points="12.5,15 19.5,15 19,11 13,11" fill="#ef4444"/>
+              <rect x="12" y="7" width="8" height="4.5" fill="#fde047" stroke="#92400e" stroke-width="1.2"/>
+              <path d="M11 7 L16 3 L21 7 Z" fill="#1e293b"/>
+              <rect x="9" y="26" width="14" height="2.5" rx="1" fill="#64748b"/>`
+      },
+      camp: {
+        label: "Campement",
+        color: "#f97316",
+        svg: `<path d="M4 26 L16 7 L28 26 Z" fill="#fb923c" stroke="#9a3412" stroke-width="1.8" stroke-linejoin="round"/>
+              <path d="M12 26 L16 16 L20 26 Z" fill="#7c2d12"/>
+              <line x1="16" y1="7" x2="16" y2="3.5" stroke="#451a03" stroke-width="1.6"/>
+              <polygon points="16,3.5 22,5.5 16,7.5" fill="#ef4444"/>`
+      },
+      boat: {
+        label: "Chaloupe",
+        color: "#0ea5e9",
+        svg: `<path d="M3 16 Q16 13 29 16 L24 24 L8 24 Z" fill="#d97706" stroke="#78350f" stroke-width="1.8" stroke-linejoin="round"/>
+              <line x1="11" y1="16" x2="21" y2="16" stroke="#fef3c7" stroke-width="2.5"/>
+              <line x1="9" y1="11" x2="22" y2="23" stroke="#78350f" stroke-width="1.8" stroke-linecap="round"/>
+              <path d="M4 26 Q10 24 16 26 T28 26" fill="none" stroke="#0284c7" stroke-width="2" stroke-linecap="round"/>`
+      },
+      crab: {
+        label: "Crabe",
+        color: "#dc2626",
+        svg: `<ellipse cx="16" cy="18" rx="7.5" ry="5.5" fill="#ef4444" stroke="#7f1d1d" stroke-width="1.4"/>
+              <path d="M9 15 C5 12 4 8 8 7 C10 8 9 11 10 12" fill="#ef4444" stroke="#7f1d1d" stroke-width="1.3"/>
+              <path d="M23 15 C27 12 28 8 24 7 C22 8 23 11 22 12" fill="#ef4444" stroke="#7f1d1d" stroke-width="1.3"/>
+              <path d="M9 19 L4 22 M10 22 L6 26 M23 19 L28 22 M22 22 L26 26" stroke="#b91c1c" stroke-width="1.8" stroke-linecap="round"/>
+              <circle cx="13.5" cy="15.5" r="1.3" fill="#1e293b"/>
+              <circle cx="18.5" cy="15.5" r="1.3" fill="#1e293b"/>`
+      },
+      key: {
+        label: "Clé en or",
+        color: "#eab308",
+        svg: `<circle cx="11" cy="16" r="5.5" fill="#fde047" stroke="#a16207" stroke-width="2"/>
+              <circle cx="11" cy="16" r="2" fill="#ffffff" stroke="#a16207" stroke-width="1.2"/>
+              <line x1="16.5" y1="16" x2="27.5" y2="16" stroke="#eab308" stroke-width="3.6" stroke-linecap="round"/>
+              <line x1="16.5" y1="16" x2="27.5" y2="16" stroke="#a16207" stroke-width="1.2" stroke-linecap="round"/>
+              <rect x="21" y="16" width="2.5" height="5" fill="#eab308" stroke="#a16207" stroke-width="1"/>
+              <rect x="25" y="16" width="2.5" height="6" fill="#eab308" stroke="#a16207" stroke-width="1"/>`
+      },
+      volcano: {
+        label: "Volcan",
+        color: "#ea580c",
+        svg: `<path d="M3 26 L12 10 L20 10 L29 26 Z" fill="#57534e" stroke="#292524" stroke-width="1.6" stroke-linejoin="round"/>
+              <path d="M12 10 L14 16 L16 12 L18 17 L20 10 Z" fill="#f97316" stroke="#dc2626" stroke-width="1"/>
+              <circle cx="15" cy="6" r="2.2" fill="#cbd5e1"/>
+              <circle cx="19" cy="4.5" r="2.6" fill="#e2e8f0"/>`
+      },
+      shell: {
+        label: "Coquillage",
+        color: "#ec4899",
+        svg: `<path d="M16 26 C8 24 4 17 6 11 C10 6 22 6 26 11 C28 17 24 24 16 26 Z" fill="#fbcfe8" stroke="#be185d" stroke-width="1.5"/>
+              <path d="M16 25 L11 10 M16 25 L16 8 M16 25 L21 10" stroke="#db2777" stroke-width="1.3" stroke-linecap="round"/>
+              <rect x="12" y="24" width="8" height="3" rx="1" fill="#f9a8d4" stroke="#be185d" stroke-width="1"/>`
+      },
+      diamond: {
+        label: "Diamant",
+        color: "#06b6d4",
+        svg: `<polygon points="9,8 23,8 28,15 16,27 4,15" fill="#38bdf8" stroke="#0369a1" stroke-width="1.6" stroke-linejoin="round"/>
+              <polygon points="9,8 16,15 4,15" fill="#bae6fd"/>
+              <polygon points="23,8 28,15 16,15" fill="#0ea5e9"/>
+              <polygon points="16,15 23,8 9,8" fill="#e0f2fe"/>
+              <line x1="16" y1="15" x2="16" y2="27" stroke="#0284c7" stroke-width="1.2"/>`
+      },
+      cave: {
+        label: "Grotte",
+        color: "#64748b",
+        svg: `<path d="M3 26 Q4 7 16 7 Q28 7 29 26 Z" fill="#78716c" stroke="#292524" stroke-width="1.8"/>
+              <path d="M10 26 Q10 14 16 14 Q22 14 22 26 Z" fill="#1c1917"/>
+              <circle cx="14" cy="20" r="1.2" fill="#fbbf24"/>
+              <circle cx="18" cy="20" r="1.2" fill="#fbbf24"/>`
+      },
+      flag: {
+        label: "Drapeau",
+        color: "#dc2626",
+        svg: `<line x1="9" y1="4" x2="9" y2="28" stroke="#451a03" stroke-width="2.6" stroke-linecap="round"/>
+              <path d="M9 5 L26 10.5 L9 17 Z" fill="#ef4444" stroke="#7f1d1d" stroke-width="1.4" stroke-linejoin="round"/>
+              <circle cx="15" cy="11" r="2.2" fill="#fef08a"/>
+              <ellipse cx="9" cy="27" rx="4" ry="1.8" fill="#92400e"/>`
+      },
+      compass: {
+        label: "Boussole",
+        color: "#d97706",
+        svg: `<circle cx="16" cy="16" r="11" fill="#fef3c7" stroke="#b45309" stroke-width="2.4"/>
+              <polygon points="16,7 19,16 16,15 13,16" fill="#ef4444" stroke="#7f1d1d" stroke-width="0.8"/>
+              <polygon points="16,25 19,16 16,17 13,16" fill="#334155"/>
+              <circle cx="16" cy="16" r="2" fill="#f59e0b" stroke="#451a03" stroke-width="1"/>`
+      },
+      dock: {
+        label: "Ponton",
+        color: "#92400e",
+        svg: `<path d="M4 24 Q10 22 16 24 T28 24" fill="none" stroke="#0284c7" stroke-width="2.2"/>
+              <rect x="4" y="13" width="24" height="5" rx="1" fill="#d97706" stroke="#78350f" stroke-width="1.5"/>
+              <rect x="7" y="10" width="3.5" height="14" rx="1" fill="#92400e" stroke="#451a03" stroke-width="1.2"/>
+              <rect x="21.5" y="10" width="3.5" height="14" rx="1" fill="#92400e" stroke="#451a03" stroke-width="1.2"/>
+              <line x1="12" y1="13" x2="12" y2="18" stroke="#78350f" stroke-width="1"/>
+              <line x1="16" y1="13" x2="16" y2="18" stroke="#78350f" stroke-width="1"/>
+              <line x1="20" y1="13" x2="20" y2="18" stroke="#78350f" stroke-width="1"/>`
+      },
+      fort: {
+        label: "Fort",
+        color: "#6b7280",
+        svg: `<rect x="7" y="12" width="18" height="15" fill="#94a3b8" stroke="#334155" stroke-width="1.6"/>
+              <path d="M7 12 L7 8 L11 8 L11 11 L14 11 L14 8 L18 8 L18 11 L21 11 L21 8 L25 8 L25 12 Z" fill="#cbd5e1" stroke="#334155" stroke-width="1.4" stroke-linejoin="round"/>
+              <path d="M13 27 L13 20 Q16 17 19 20 L19 27 Z" fill="#451a03"/>
+              <rect x="10" y="15" width="3" height="3" fill="#1e293b"/>
+              <rect x="19" y="15" width="3" height="3" fill="#1e293b"/>`
+      },
+      star: {
+        label: "Étoile",
+        color: "#facc15",
+        svg: `<polygon points="16,4 19.6,11.6 28,12.7 21.8,18.5 23.4,26.8 16,22.8 8.6,26.8 10.2,18.5 4,12.7 12.4,11.6" fill="#fde047" stroke="#ca8a04" stroke-width="1.6" stroke-linejoin="round"/>`
+      }
+    };
+
+    /* Fonction utilitaire pour afficher une petite icône inline SVG dans le HTML */
+    function renderMiniIcon(iconId, size = 22) {
+      const def = ICONS[iconId];
+      if (!def) return "";
+      return `<svg viewBox="0 0 32 32" width="${size}" height="${size}" class="shrink-0" aria-hidden="true">${def.svg}</svg>`;
+    }
+
+    /* =====================================================================
+     * 2. MÉTADONNÉES DES 4 ÎLES
+     * ===================================================================== */
+    const ISLANDS = [
+      { id: 0, name: "Île 1 : Baie des Cases", concept: "Repérage sur grille et boussole", color: "#f59e0b", icon: "chest" },
+      { id: 1, name: "Île 2 : Cap Cartésien", concept: "Lire un couple (x, y) — 1er quadrant", color: "#0284c7", icon: "compass" },
+      { id: 2, name: "Île 3 : Archipel des Boussoles", concept: "Déplacements, distances et bonds de 2", color: "#10b981", icon: "ship" },
+      { id: 3, name: "Île 4 : Récif des Géomètres", concept: "Figures, alignements et équivalences", color: "#8b5cf6", icon: "diamond" }
+    ];
+
+    /* =====================================================================
+     * 3. BANQUE DES 20 QUESTIONS (Rigoureusement vérifiées mathématiquement)
+     *    - mode: 'grid' (cases alphanumériques A–F × 1–5)
+     *    - mode: 'cartesian' (intersections exactes dans le 1er quadrant)
+     * ===================================================================== */
+    const QUESTIONS = [
+      /* ---------------- ÎLE 1 : BAIE DES CASES (Q1 à Q5) ---------------- */
+      {
+        id: 1, island: 0, skill: "Lecture de case",
+        title: "Carte de la Baie des Cases",
+        mode: "grid", cols: 6, rows: 5, showCompass: true,
+        items: [
+          { icon: "chest", cell: "D3", name: "Coffre au trésor" },
+          { icon: "palm", cell: "C4", name: "Palmier" },
+          { icon: "ship", cell: "A2", name: "Navire pirate" },
+          { icon: "parrot", cell: "E5", name: "Perroquet" },
+          { icon: "anchor", cell: "B1", name: "Ancre" }
+        ],
+        prompt: "Dans quelle case se trouve le <strong>coffre au trésor</strong>&nbsp;?",
+        choices: ["D3", "C4", "D2", "3D"],
+        correct: "D3",
+        hint: "Lis d'abord la lettre de la colonne en bas (A à F), puis le numéro de la rangée à gauche (1 à 5).",
+        explanation: "Le coffre est dans la colonne <strong>D</strong> et sur la rangée <strong>3</strong>. On écrit donc toujours la lettre en premier&nbsp;: <strong>D3</strong>.",
+        hintHighlight: { type: "axes-grid", cell: "D3" },
+        feedbackHighlight: { type: "cell", cell: "D3", color: "#10b981" }
+      },
+      {
+        id: 2, island: 0, skill: "Trouver un objet",
+        title: "Carte de l'Îlot du Phare",
+        mode: "grid", cols: 5, rows: 5, showCompass: true,
+        items: [
+          { icon: "lighthouse", cell: "B4", name: "Phare" },
+          { icon: "camp", cell: "C4", name: "Campement" },
+          { icon: "crab", cell: "B3", name: "Crabe" },
+          { icon: "boat", cell: "D2", name: "Chaloupe" },
+          { icon: "key", cell: "E1", name: "Clé en or" }
+        ],
+        prompt: "Quel élément se trouve exactement dans la case <strong>B4</strong>&nbsp;?",
+        choices: ["Le phare", "Le campement", "Le crabe", "La chaloupe"],
+        correct: "Le phare",
+        hint: "Repère la colonne B en bas, puis monte jusqu'à la rangée 4.",
+        explanation: "En montant dans la colonne <strong>B</strong> jusqu'à la rangée <strong>4</strong>, on tombe directement sur le <strong>phare</strong>. Le campement est à côté (C4) et le crabe est juste en dessous (B3).",
+        hintHighlight: { type: "col-row-guide", cell: "B4" },
+        feedbackHighlight: { type: "cell", cell: "B4", color: "#10b981" }
+      },
+      {
+        id: 3, island: 0, skill: "Déplacement",
+        title: "Expédition du Navire",
+        mode: "grid", cols: 6, rows: 5, showCompass: true,
+        items: [
+          { icon: "ship", cell: "B2", name: "Navire pirate" },
+          { icon: "chest", cell: "D4", name: "Coffre au trésor" },
+          { icon: "volcano", cell: "B4", name: "Volcan" },
+          { icon: "anchor", cell: "D2", name: "Ancre" },
+          { icon: "palm", cell: "E4", name: "Palmier" },
+          { icon: "shell", cell: "C3", name: "Coquillage" }
+        ],
+        prompt: "Le navire part de la case <strong>B2</strong>. Il avance de <strong>2 cases vers l'est</strong> (droite), puis de <strong>2 cases vers le nord</strong> (haut). Sur quelle case arrive-t-il&nbsp;?",
+        choices: ["D4", "B4", "D2", "E4"],
+        correct: "D4",
+        hint: "Regarde la rose des vents&nbsp;: l'est (E) va vers la droite et le nord (N) va vers le haut. Avance de B → C → D, puis monte de 2 → 3 → 4.",
+        explanation: "Depuis <strong>B2</strong>, faire 2 cases vers l'est mène à <strong>D2</strong> (l'ancre). Ensuite, monter de 2 cases vers le nord mène à <strong>D4</strong> (le coffre au trésor)&nbsp;!",
+        hintHighlight: { type: "cell-pulse", cell: "B2" },
+        feedbackHighlight: { type: "path-grid", cells: ["B2", "C2", "D2", "D3", "D4"], color: "#f59e0b" }
+      },
+      {
+        id: 4, island: 0, skill: "Itinéraire",
+        title: "Retour au Campement",
+        mode: "grid", cols: 6, rows: 5, showCompass: true,
+        items: [
+          { icon: "lighthouse", cell: "E4", name: "Phare" },
+          { icon: "camp", cell: "C2", name: "Campement" },
+          { icon: "palm", cell: "E2", name: "Palmier" },
+          { icon: "cave", cell: "B4", name: "Grotte" }
+        ],
+        prompt: "Quel déplacement permet d'aller du <strong>phare (E4)</strong> jusqu'au <strong>campement (C2)</strong>&nbsp;?",
+        choices: [
+          "2 cases vers l'ouest et 2 cases vers le sud",
+          "2 cases vers l'est et 2 cases vers le sud",
+          "2 cases vers l'ouest et 2 cases vers le nord",
+          "3 cases vers l'ouest et 2 cases vers le sud"
+        ],
+        correct: "2 cases vers l'ouest et 2 cases vers le sud",
+        hint: "Pour aller de la colonne E à la colonne C, tu vas vers la gauche (ouest). Pour descendre de 4 à 2, tu vas vers le bas (sud).",
+        explanation: "De <strong>E</strong> à <strong>C</strong> (E → D → C), il y a <strong>2 cases vers l'ouest</strong>. De la rangée <strong>4</strong> à la rangée <strong>2</strong> (4 → 3 → 2), il y a <strong>2 cases vers le sud</strong>.",
+        hintHighlight: { type: "compass-pulse" },
+        feedbackHighlight: { type: "path-grid", cells: ["E4", "D4", "C4", "C3", "C2"], color: "#10b981" }
+      },
+      {
+        id: 5, island: 0, skill: "Repérage relatif",
+        title: "Le Secret du Perroquet",
+        mode: "grid", cols: 6, rows: 5, showCompass: true,
+        items: [
+          { icon: "parrot", cell: "C5", name: "Perroquet" },
+          { icon: "diamond", cell: "D3", name: "Diamant" },
+          { icon: "chest", cell: "B3", name: "Coffre au trésor" },
+          { icon: "shell", cell: "D4", name: "Coquillage" },
+          { icon: "crab", cell: "C3", name: "Crabe" }
+        ],
+        prompt: "Quel objet est placé exactement à <strong>2 cases au sud</strong> du perroquet (C5) et à <strong>1 case à l'est</strong>&nbsp;?",
+        choices: ["Le diamant", "Le coffre au trésor", "Le coquillage", "Le crabe"],
+        correct: "Le diamant",
+        hint: "Pars du perroquet (C5). Descends de 2 cases vers le bas (sud) jusqu'à C3, puis va d'1 case vers la droite (est).",
+        explanation: "En partant de <strong>C5</strong>, descendre de 2 cases vers le sud mène à <strong>C3</strong> (le crabe). Avancer ensuite d'1 case vers l'est mène à <strong>D3</strong>, où se cache le <strong>diamant</strong>&nbsp;!",
+        hintHighlight: { type: "cell-pulse", cell: "C5" },
+        feedbackHighlight: { type: "path-grid", cells: ["C5", "C4", "C3", "D3"], color: "#06b6d4" }
+      },
+
+      /* ---------------- ÎLE 2 : CAP CARTÉSIEN (Q6 à Q10) ---------------- */
+      {
+        id: 6, island: 1, skill: "Lire (x, y)",
+        title: "Plan du Cap Cartésien",
+        mode: "cartesian", xMax: 6, yMax: 6, xStep: 1, yStep: 1, showCompass: true,
+        items: [
+          { icon: "chest", x: 4, y: 2, name: "Coffre au trésor" },
+          { icon: "palm", x: 2, y: 4, name: "Palmier" },
+          { icon: "anchor", x: 4, y: 3, name: "Ancre" },
+          { icon: "shell", x: 3, y: 2, name: "Coquillage" }
+        ],
+        prompt: "Quelles sont les coordonnées exactes du <strong>coffre au trésor</strong>&nbsp;?",
+        choices: ["(4, 2)", "(2, 4)", "(4, 3)", "(3, 2)"],
+        correct: "(4, 2)",
+        hint: "Dans le plan cartésien, on lit toujours l'axe horizontal (x) en premier, puis l'axe vertical (y) en deuxième.",
+        explanation: "Pour atteindre le coffre depuis l'origine (0, 0), on avance d'abord de <strong>4</strong> sur l'axe horizontal (x), puis on monte de <strong>2</strong> sur l'axe vertical (y). Ses coordonnées sont donc <strong>(4, 2)</strong>. Attention&nbsp;: (2, 4) est le palmier&nbsp;!",
+        hintHighlight: { type: "cartesian-axes" },
+        feedbackHighlight: { type: "l-guide", x: 4, y: 2, color: "#10b981" }
+      },
+      {
+        id: 7, island: 1, skill: "Axe horizontal x",
+        title: "La Plage des Coordonnées",
+        mode: "cartesian", xMax: 6, yMax: 6, xStep: 1, yStep: 1, showCompass: true,
+        items: [
+          { icon: "boat", x: 5, y: 0, name: "Chaloupe" },
+          { icon: "crab", x: 0, y: 5, name: "Crabe" },
+          { icon: "palm", x: 5, y: 1, name: "Palmier" },
+          { icon: "shell", x: 1, y: 5, name: "Coquillage" }
+        ],
+        prompt: "La <strong>chaloupe</strong> se trouve directement sur l'axe horizontal. Quelles sont ses coordonnées&nbsp;?",
+        choices: ["(5, 0)", "(0, 5)", "(5, 1)", "(1, 5)"],
+        correct: "(5, 0)",
+        hint: "Puisque la chaloupe est posée sur l'axe horizontal (x), elle ne monte pas du tout&nbsp;: sa deuxième coordonnée (y) est 0.",
+        explanation: "La chaloupe est située à <strong>5</strong> sur l'axe horizontal (x) et à <strong>0</strong> sur l'axe vertical (y). Elle se note donc <strong>(5, 0)</strong>. (0, 5) correspond au crabe, sur l'axe vertical&nbsp;!",
+        hintHighlight: { type: "point-pulse", x: 5, y: 0 },
+        feedbackHighlight: { type: "l-guide", x: 5, y: 0, color: "#0284c7" }
+      },
+      {
+        id: 8, island: 1, skill: "Axe vertical y",
+        title: "La Falaise du Nord",
+        mode: "cartesian", xMax: 6, yMax: 6, xStep: 1, yStep: 1, showCompass: true,
+        items: [
+          { icon: "lighthouse", x: 0, y: 4, name: "Phare" },
+          { icon: "camp", x: 4, y: 0, name: "Campement" },
+          { icon: "flag", x: 1, y: 4, name: "Drapeau" },
+          { icon: "parrot", x: 4, y: 1, name: "Perroquet" }
+        ],
+        prompt: "Quel élément est situé exactement aux coordonnées <strong>(0, 4)</strong>&nbsp;?",
+        choices: ["Le phare", "Le campement", "Le drapeau", "Le perroquet"],
+        correct: "Le phare",
+        hint: "Le premier nombre est 0&nbsp;: tu ne bouges pas vers la droite, tu restes sur l'axe vertical (y) et tu montes jusqu'à 4.",
+        explanation: "Aux coordonnées <strong>(0, 4)</strong>, x = 0 et y = 4. On reste sur l'axe vertical à gauche et on monte de 4 unités jusqu'au <strong>phare</strong>.",
+        hintHighlight: { type: "axis-y-guide" },
+        feedbackHighlight: { type: "l-guide", x: 0, y: 4, color: "#e11d48" }
+      },
+      {
+        id: 9, island: 1, skill: "Ordre (x, y)",
+        title: "L'Île aux Pièges",
+        mode: "cartesian", xMax: 6, yMax: 6, xStep: 1, yStep: 1, showCompass: true,
+        items: [
+          { icon: "key", x: 2, y: 5, name: "Clé en or" },
+          { icon: "volcano", x: 5, y: 2, name: "Volcan" },
+          { icon: "diamond", x: 2, y: 4, name: "Diamant" },
+          { icon: "anchor", x: 4, y: 2, name: "Ancre" }
+        ],
+        prompt: "Quel trésor se trouve précisément aux coordonnées <strong>(2, 5)</strong>&nbsp;?",
+        choices: ["La clé en or", "Le volcan", "Le diamant", "L'ancre"],
+        correct: "La clé en or",
+        hint: "Ne confonds pas (2, 5) et (5, 2)&nbsp;! Avance d'abord à 2 sur l'axe horizontal (x), puis monte à 5 sur l'axe vertical (y).",
+        explanation: "À x = <strong>2</strong> et y = <strong>5</strong>, on trouve la <strong>clé en or</strong>. Le volcan est au couple inversé (5, 2) et le diamant juste en dessous en (2, 4).",
+        hintHighlight: { type: "x-line", x: 2 },
+        feedbackHighlight: { type: "l-guide", x: 2, y: 5, color: "#eab308" }
+      },
+      {
+        id: 10, island: 1, skill: "L'origine",
+        title: "Le Point de Départ",
+        mode: "cartesian", xMax: 6, yMax: 6, xStep: 1, yStep: 1, showCompass: true,
+        items: [
+          { icon: "compass", x: 0, y: 0, name: "Boussole" },
+          { icon: "dock", x: 1, y: 0, name: "Ponton" },
+          { icon: "shell", x: 0, y: 1, name: "Coquillage" },
+          { icon: "star", x: 1, y: 1, name: "Étoile" }
+        ],
+        prompt: "Quel objet marque l'<strong>origine</strong> du plan cartésien, soit le point <strong>(0, 0)</strong>&nbsp;?",
+        choices: ["La boussole", "Le ponton", "Le coquillage", "L'étoile"],
+        correct: "La boussole",
+        hint: "L'origine (0, 0) est l'intersection exacte où commencent l'axe horizontal et l'axe vertical.",
+        explanation: "Le point <strong>(0, 0)</strong> s'appelle l'<strong>origine</strong>. C'est exactement là où se croisent les deux axes, où est placée la <strong>boussole</strong>&nbsp;!",
+        hintHighlight: { type: "cartesian-axes" },
+        feedbackHighlight: { type: "point-highlight", x: 0, y: 0, color: "#f59e0b" }
+      },
+
+      /* ---------------- ÎLE 3 : ARCHIPEL DES BOUSSOLES (Q11 à Q15) ---------------- */
+      {
+        id: 11, island: 2, skill: "Déplacement (+, +)",
+        title: "Cap vers le Trésor",
+        mode: "cartesian", xMax: 6, yMax: 6, xStep: 1, yStep: 1, showCompass: true,
+        items: [
+          { icon: "palm", x: 1, y: 2, name: "Palmier" },
+          { icon: "chest", x: 5, y: 5, name: "Coffre au trésor" },
+          { icon: "crab", x: 4, y: 5, name: "Crabe" },
+          { icon: "volcano", x: 5, y: 4, name: "Volcan" }
+        ],
+        prompt: "Tu pars du <strong>palmier en (1, 2)</strong>. Tu te déplaces de <strong>4 unités vers l'est</strong> (droite) et de <strong>3 unités vers le nord</strong> (haut). Quelles sont tes coordonnées d'arrivée&nbsp;?",
+        choices: ["(5, 5)", "(4, 5)", "(5, 4)", "(4, 6)"],
+        correct: "(5, 5)",
+        hint: "Avancer vers l'est ajoute sur x (1 + 4). Monter vers le nord ajoute sur y (2 + 3).",
+        explanation: "Sur l'axe horizontal&nbsp;: <strong>1 + 4 = 5</strong>. Sur l'axe vertical&nbsp;: <strong>2 + 3 = 5</strong>. Tu arrives exactement sur le coffre au trésor en <strong>(5, 5)</strong>&nbsp;!",
+        hintHighlight: { type: "point-pulse", x: 1, y: 2 },
+        feedbackHighlight: { type: "path-cartesian", pts: [{x:1,y:2},{x:5,y:2},{x:5,y:5}], color: "#10b981" }
+      },
+      {
+        id: 12, island: 2, skill: "Déplacement (−, −)",
+        title: "La Descente du Capitaine",
+        mode: "cartesian", xMax: 7, yMax: 6, xStep: 1, yStep: 1, showCompass: true,
+        items: [
+          { icon: "ship", x: 6, y: 5, name: "Navire pirate" },
+          { icon: "cave", x: 3, y: 1, name: "Grotte" },
+          { icon: "fort", x: 3, y: 2, name: "Fort" },
+          { icon: "anchor", x: 2, y: 1, name: "Ancre" },
+          { icon: "flag", x: 4, y: 1, name: "Drapeau" }
+        ],
+        prompt: "Le capitaine part du <strong>navire en (6, 5)</strong>. Il se déplace de <strong>3 unités vers l'ouest</strong> (gauche) et de <strong>4 unités vers le sud</strong> (bas). Où arrive-t-il&nbsp;?",
+        choices: ["(3, 1)", "(3, 2)", "(2, 1)", "(1, 3)"],
+        correct: "(3, 1)",
+        hint: "Aller vers l'ouest (gauche) diminue x (6 − 3). Aller vers le sud (bas) diminue y (5 − 4).",
+        explanation: "Sur l'axe horizontal&nbsp;: <strong>6 − 3 = 3</strong>. Sur l'axe vertical&nbsp;: <strong>5 − 4 = 1</strong>. Le capitaine arrive à la grotte aux coordonnées <strong>(3, 1)</strong>&nbsp;!",
+        hintHighlight: { type: "point-pulse", x: 6, y: 5 },
+        feedbackHighlight: { type: "path-cartesian", pts: [{x:6,y:5},{x:3,y:5},{x:3,y:1}], color: "#f59e0b" }
+      },
+      {
+        id: 13, island: 2, skill: "Trajet entre 2 points",
+        title: "Du Port au Volcan",
+        mode: "cartesian", xMax: 6, yMax: 6, xStep: 1, yStep: 1, showCompass: true,
+        items: [
+          { icon: "anchor", x: 1, y: 4, name: "Ancre" },
+          { icon: "volcano", x: 5, y: 1, name: "Volcan" },
+          { icon: "palm", x: 2, y: 4, name: "Palmier" },
+          { icon: "shell", x: 4, y: 2, name: "Coquillage" }
+        ],
+        prompt: "Quel déplacement permet d'aller de l'<strong>ancre (1, 4)</strong> jusqu'au <strong>volcan (5, 1)</strong> en suivant le quadrillage&nbsp;?",
+        choices: [
+          "4 unités vers l'est et 3 unités vers le sud",
+          "4 unités vers l'ouest et 3 unités vers le sud",
+          "3 unités vers l'est et 4 unités vers le sud",
+          "4 unités vers l'est et 3 unités vers le nord"
+        ],
+        correct: "4 unités vers l'est et 3 unités vers le sud",
+        hint: "Calcule l'écart horizontal (de x = 1 à x = 5) et l'écart vertical (de y = 4 à y = 1).",
+        explanation: "De x = 1 à x = 5, on avance de <strong>5 − 1 = 4 unités vers l'est</strong>. De y = 4 à y = 1, on descend de <strong>4 − 1 = 3 unités vers le sud</strong>.",
+        hintHighlight: { type: "compass-pulse" },
+        feedbackHighlight: { type: "path-cartesian", pts: [{x:1,y:4},{x:5,y:4},{x:5,y:1}], color: "#ea580c" }
+      },
+      {
+        id: 14, island: 2, skill: "Distance",
+        title: "Le Sentier de la Caverne",
+        mode: "cartesian", xMax: 6, yMax: 5, xStep: 1, yStep: 1, showCompass: true,
+        items: [
+          { icon: "dock", x: 1, y: 1, name: "Ponton" },
+          { icon: "cave", x: 4, y: 3, name: "Grotte" },
+          { icon: "palm", x: 4, y: 1, name: "Palmier" }
+        ],
+        prompt: "En suivant uniquement les <strong>lignes du quadrillage</strong> (sans couper en diagonale), quelle est la <strong>distance la plus courte</strong> entre le ponton <strong>(1, 1)</strong> et la grotte <strong>(4, 3)</strong>&nbsp;?",
+        choices: ["5 unités", "4 unités", "6 unités", "3 unités"],
+        correct: "5 unités",
+        hint: "Compte combien de segments tu parcours vers l'est (de 1 à 4), puis ajoute ceux vers le nord (de 1 à 3).",
+        explanation: "Horizontalement&nbsp;: 4 − 1 = <strong>3 unités</strong>. Verticalement&nbsp;: 3 − 1 = <strong>2 unités</strong>. En tout&nbsp;: <strong>3 + 2 = 5 unités</strong> en suivant les lignes du quadrillage.",
+        hintHighlight: { type: "point-pulse", x: 1, y: 1 },
+        feedbackHighlight: { type: "path-cartesian", pts: [{x:1,y:1},{x:4,y:1},{x:4,y:3}], color: "#0284c7" }
+      },
+      {
+        id: 15, island: 2, skill: "Graduation ×2",
+        title: "L'Échelle Mystère (bonds de 2&nbsp;!)",
+        mode: "cartesian", xMax: 10, yMax: 10, xStep: 2, yStep: 2, showCompass: true,
+        items: [
+          { icon: "diamond", x: 6, y: 4, name: "Diamant" },
+          { icon: "chest", x: 4, y: 6, name: "Coffre au trésor" },
+          { icon: "key", x: 8, y: 2, name: "Clé en or" },
+          { icon: "star", x: 2, y: 8, name: "Étoile" }
+        ],
+        prompt: "Observe bien les nombres le long des axes&nbsp;! Quelles sont les coordonnées exactes du <strong>diamant</strong>&nbsp;?",
+        choices: ["(6, 4)", "(3, 2)", "(4, 6)", "(6, 2)"],
+        correct: "(6, 4)",
+        hint: "Piège de la carte&nbsp;! Ici, les axes sont gradués par bonds de 2 (0, 2, 4, 6, 8, 10) et non par bonds de 1.",
+        explanation: "Chaque graduation vaut <strong>2 unités</strong>. Le diamant est aligné avec <strong>6</strong> sur l'axe horizontal (x) et avec <strong>4</strong> sur l'axe vertical (y). Ses coordonnées sont donc <strong>(6, 4)</strong>&nbsp;!",
+        hintHighlight: { type: "cartesian-axes" },
+        feedbackHighlight: { type: "l-guide", x: 6, y: 4, color: "#06b6d4" }
+      },
+
+      /* ---------------- ÎLE 4 : RÉCIF DES GÉOMÈTRES (Q16 à Q20) ---------------- */
+      {
+        id: 16, island: 3, skill: "Rectangle",
+        title: "L'Enclos du Trésor",
+        mode: "cartesian", xMax: 6, yMax: 6, xStep: 1, yStep: 1, showCompass: true,
+        segments: [
+          { x1: 1, y1: 2, x2: 5, y2: 2, color: "#b45309", dashed: false },
+          { x1: 5, y1: 2, x2: 5, y2: 5, color: "#b45309", dashed: false }
+        ],
+        items: [
+          { icon: "flag", x: 1, y: 2, name: "Drapeau (coin 1)" },
+          { icon: "flag", x: 5, y: 2, name: "Drapeau (coin 2)" },
+          { icon: "flag", x: 5, y: 5, name: "Drapeau (coin 3)" }
+        ],
+        prompt: "Trois drapeaux placés en <strong>(1, 2)</strong>, <strong>(5, 2)</strong> et <strong>(5, 5)</strong> forment trois coins d'un <strong>rectangle</strong>. Où dois-tu planter le 4<sup>e</sup> drapeau pour fermer le rectangle&nbsp;?",
+        choices: ["(1, 5)", "(5, 1)", "(2, 5)", "(1, 4)"],
+        correct: "(1, 5)",
+        hint: "Les côtés opposés d'un rectangle sont bien alignés. Le 4e coin doit avoir le même x que (1, 2) et le même y que (5, 5).",
+        explanation: "Pour former un beau rectangle, le 4<sup>e</sup> sommet se place à x = <strong>1</strong> (aligné avec (1, 2)) et y = <strong>5</strong> (aligné avec (5, 5)), donc aux coordonnées <strong>(1, 5)</strong>.",
+        hintHighlight: { type: "x-line", x: 1 },
+        feedbackHighlight: { type: "rect-complete", pts: [{x:1,y:2},{x:1,y:5},{x:5,y:5}], target: {x:1,y:5}, color: "#10b981" }
+      },
+      {
+        id: 17, island: 3, skill: "Alignement",
+        title: "Alignement des Balises",
+        mode: "cartesian", xMax: 6, yMax: 6, xStep: 1, yStep: 1, showCompass: true,
+        items: [
+          { icon: "palm", x: 2, y: 1, name: "Palmier" },
+          { icon: "lighthouse", x: 2, y: 5, name: "Phare" },
+          { icon: "camp", x: 5, y: 1, name: "Campement" },
+          { icon: "crab", x: 4, y: 3, name: "Crabe" },
+          { icon: "shell", x: 1, y: 5, name: "Coquillage" }
+        ],
+        prompt: "Quels deux éléments ont exactement la <strong>même coordonnée horizontale (x)</strong>&nbsp;?",
+        choices: [
+          "Le palmier et le phare",
+          "Le palmier et le campement",
+          "Le phare et le coquillage",
+          "Le crabe et le campement"
+        ],
+        correct: "Le palmier et le phare",
+        hint: "Avoir le même x veut dire être placé exactement sur la même ligne verticale (l'un au-dessus de l'autre).",
+        explanation: "Le palmier <strong>(2, 1)</strong> et le phare <strong>(2, 5)</strong> ont tous les deux <strong>x = 2</strong>&nbsp;: ils sont alignés verticalement&nbsp;! (Le palmier et le campement ont le même y = 1, tout comme le phare et le coquillage ont le même y = 5.)",
+        hintHighlight: { type: "x-line", x: 2 },
+        feedbackHighlight: { type: "line-between", x1: 2, y1: 1, x2: 2, y2: 5, color: "#8b5cf6" }
+      },
+      {
+        id: 18, island: 3, skill: "Comparer x et y",
+        title: "Les Hauteurs de l'Île",
+        mode: "cartesian", xMax: 6, yMax: 6, xStep: 1, yStep: 1, showCompass: true,
+        items: [
+          { icon: "parrot", x: 2, y: 5, name: "Perroquet" },
+          { icon: "chest", x: 3, y: 3, name: "Coffre au trésor" },
+          { icon: "anchor", x: 5, y: 2, name: "Ancre" },
+          { icon: "crab", x: 4, y: 1, name: "Crabe" }
+        ],
+        prompt: "Pour quel élément la coordonnée <strong>verticale (y)</strong> est-elle <strong>plus grande</strong> que la coordonnée <strong>horizontale (x)</strong>&nbsp;?",
+        choices: ["Le perroquet", "Le coffre au trésor", "L'ancre", "Le crabe"],
+        correct: "Le perroquet",
+        hint: "Écris les coordonnées (x, y) de chaque objet et compare le 2e nombre au 1er nombre (y > x).",
+        explanation: "Vérifions chaque objet&nbsp;: Perroquet <strong>(2, 5) → 5 &gt; 2 ✓</strong>. Coffre (3, 3) → égaux. Ancre (5, 2) → 2 &lt; 5. Crabe (4, 1) → 1 &lt; 4. Seul le <strong>perroquet</strong> a y &gt; x&nbsp;!",
+        hintHighlight: { type: "diagonal-guide" },
+        feedbackHighlight: { type: "l-guide", x: 2, y: 5, color: "#ef4444" }
+      },
+      {
+        id: 19, island: 3, skill: "Point milieu",
+        title: "La Cachette à Mi-Chemin",
+        mode: "cartesian", xMax: 10, yMax: 6, xStep: 1, yStep: 1, showCompass: true,
+        segments: [
+          { x1: 2, y1: 4, x2: 8, y2: 4, color: "#0284c7", dashed: true }
+        ],
+        items: [
+          { icon: "fort", x: 2, y: 4, name: "Fort" },
+          { icon: "lighthouse", x: 8, y: 4, name: "Phare" }
+        ],
+        prompt: "Un coffre secret est enterré exactement à <strong>mi-chemin</strong> entre le fort <strong>(2, 4)</strong> et le phare <strong>(8, 4)</strong>. Quelles sont ses coordonnées&nbsp;?",
+        choices: ["(5, 4)", "(4, 4)", "(6, 4)", "(5, 2)"],
+        correct: "(5, 4)",
+        hint: "Calcule la distance entre x = 2 et x = 8 (c'est 6 unités), puis prends la moitié (6 ÷ 2 = 3) pour trouver le centre.",
+        explanation: "Entre 2 et 8, il y a 6 unités. La moitié vaut <strong>3 unités</strong>&nbsp;: 2 + 3 = <strong>5</strong> (et 8 − 3 = 5). Puisque les deux bâtiments restent à y = 4, le milieu est exactement <strong>(5, 4)</strong>&nbsp;!",
+        hintHighlight: { type: "midpoint-hint", x1: 2, x2: 8, y: 4 },
+        feedbackHighlight: { type: "point-highlight", x: 5, y: 4, color: "#f59e0b", showIcon: "chest" }
+      },
+      {
+        id: 20, island: 3, skill: "Équivalence",
+        title: "Le Grand Défi du Capitaine",
+        mode: "cartesian", xMax: 6, yMax: 6, xStep: 1, yStep: 1, showCompass: true,
+        items: [
+          { icon: "compass", x: 1, y: 1, name: "Boussole (départ)" },
+          { icon: "chest", x: 5, y: 5, name: "Grand coffre (arrivée)" }
+        ],
+        prompt: "Depuis la boussole <strong>(1, 1)</strong>, le parchemin ordonne&nbsp;: <em>«&nbsp;2 unités vers l'est, 1 vers le nord, puis 2 vers l'est et 3 vers le nord&nbsp;»</em>. Quel <strong>trajet direct équivalent</strong> mène au même trésor&nbsp;?",
+        choices: [
+          "4 unités vers l'est et 4 unités vers le nord",
+          "4 unités vers l'est et 3 unités vers le nord",
+          "3 unités vers l'est et 4 unités vers le nord",
+          "5 unités vers l'est et 5 unités vers le nord"
+        ],
+        correct: "4 unités vers l'est et 4 unités vers le nord",
+        hint: "Additionne tous les déplacements vers l'est ensemble (2 + 2), puis tous ceux vers le nord ensemble (1 + 3).",
+        explanation: "Total vers l'est&nbsp;: <strong>2 + 2 = 4 unités</strong>. Total vers le nord&nbsp;: <strong>1 + 3 = 4 unités</strong>. Ce trajet est équivalent à partir de (1, 1) et arriver en (5, 5)&nbsp;! (Attention&nbsp;: (5, 5) sont les coordonnées d'arrivée, pas le déplacement.)",
+        hintHighlight: { type: "compass-pulse" },
+        feedbackHighlight: {
+          type: "path-cartesian",
+          pts: [{x:1,y:1},{x:3,y:1},{x:3,y:2},{x:5,y:2},{x:5,y:5}],
+          altPts: [{x:1,y:1},{x:5,y:1},{x:5,y:5}],
+          color: "#f59e0b"
+        }
+      }
+    ];
+
+    /* =====================================================================
+     * 4. AUTO-VÉRIFICATION QA (Valide les 20 questions au chargement)
+     * ===================================================================== */
+    function parseCell(cellStr) {
+      const col = cellStr.charCodeAt(0) - 65; // A=0, B=1...
+      const row = parseInt(cellStr.slice(1), 10); // 1..rows
+      return { col, row };
+    }
+
+    function runMathQAValidation() {
+      const errors = [];
+      QUESTIONS.forEach((q) => {
+        if (!Array.isArray(q.choices) || q.choices.length !== 4) {
+          errors.push(`Q${q.id}: doit contenir exactement 4 choix.`);
+        }
+        const uniqueChoices = new Set(q.choices);
+        if (uniqueChoices.size !== 4) {
+          errors.push(`Q${q.id}: contient des choix en double.`);
+        }
+        if (!q.choices.includes(q.correct)) {
+          errors.push(`Q${q.id}: la bonne réponse n'est pas dans choices.`);
+        }
+        q.items.forEach((it) => {
+          if (!ICONS[it.icon]) errors.push(`Q${q.id}: icône inconnue ${it.icon}`);
+          if (q.mode === "grid") {
+            const p = parseCell(it.cell);
+            if (p.col < 0 || p.col >= q.cols || p.row < 1 || p.row > q.rows) {
+              errors.push(`Q${q.id}: case hors limites ${it.cell}`);
+            }
+          } else {
+            if (it.x < 0 || it.x > q.xMax || it.y < 0 || it.y > q.yMax) {
+              errors.push(`Q${q.id}: point hors limites (${it.x}, ${it.y})`);
+            }
+            if (it.x % q.xStep !== 0 || it.y % q.yStep !== 0) {
+              errors.push(`Q${q.id}: point non aligné sur le pas (${it.x}, ${it.y})`);
+            }
+          }
+        });
+      });
+      if (errors.length > 0) {
+        console.error("QA Validation Errors:", errors);
+      } else {
+        console.info("QA PFEQ: 20/20 questions vérifiées et conformes.");
+      }
+    }
+
+    /* =====================================================================
+     * 5. MOTEUR SONORE (Tone.js avec fallback Web Audio API sécurisé)
+     * ===================================================================== */
+    const SoundManager = {
+      enabled: true,
+      ready: false,
+      synth: null,
+      audioCtx: null,
+
+      async unlock() {
+        if (!this.enabled) return;
+        try {
+          if (typeof Tone !== "undefined") {
+            await Tone.start();
+            if (!this.synth) {
+              this.synth = new Tone.PolySynth(Tone.Synth, {
+                oscillator: { type: "triangle" },
+                envelope: { attack: 0.015, decay: 0.14, sustain: 0.08, release: 0.25 }
+              }).toDestination();
+              this.synth.volume.value = -10;
+            }
+            this.ready = true;
+          } else if (!this.audioCtx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) this.audioCtx = new AC();
+          }
+        } catch (err) {
+          // Mode silencieux sans crash si l'audio est bloqué
+          this.ready = false;
+        }
+      },
+
+      playTone(notes, durations = "8n", spacing = 0.09) {
+        if (!this.enabled) return;
+        try {
+          if (typeof Tone !== "undefined" && this.synth) {
+            const now = Tone.now();
+            notes.forEach((n, idx) => {
+              this.synth.triggerAttackRelease(n, durations, now + idx * spacing);
+            });
+          } else if (this.audioCtx) {
+            if (this.audioCtx.state === "suspended") this.audioCtx.resume();
+            const map = { C4: 261.6, D4: 293.7, E4: 329.6, F4: 349.2, G4: 392.0, A4: 440, B4: 493.9, C5: 523.3, D5: 587.3, E5: 659.3, G5: 784.0, C6: 1046.5, Bb3: 233.1, A3: 220 };
+            const now = this.audioCtx.currentTime;
+            notes.forEach((n, idx) => {
+              const osc = this.audioCtx.createOscillator();
+              const gain = this.audioCtx.createGain();
+              osc.type = "triangle";
+              osc.frequency.value = map[n] || 440;
+              gain.gain.setValueAtTime(0.08, now + idx * spacing);
+              gain.gain.exponentialRampToValueAtTime(0.001, now + idx * spacing + 0.18);
+              osc.connect(gain).connect(this.audioCtx.destination);
+              osc.start(now + idx * spacing);
+              osc.stop(now + idx * spacing + 0.2);
+            });
+          }
+        } catch (e) {
+          // Ignore les erreurs audio mineures
+        }
+      },
+
+      click() { this.playTone(["G4"], "16n", 0); },
+      hint() { this.playTone(["E5", "G5"], "16n", 0.08); },
+      correct() { this.playTone(["C5", "E5", "G5", "C6"], "16n", 0.075); },
+      wrong() { this.playTone(["E4", "C4"], "8n", 0.12); },
+      island() { this.playTone(["C5", "D5", "E5", "G5"], "8n", 0.09); },
+      victory() { this.playTone(["C5", "E5", "G5", "C6", "G5", "C6"], "8n", 0.11); }
+    };
+
+    /* =====================================================================
+     * 6. MOTEUR DE CONFETTIS & PIÈCES D'OR (Canvas fluide)
+     * ===================================================================== */
+    const Confetti = {
+      canvas: document.getElementById("confetti-canvas"),
+      ctx: null,
+      particles: [],
+      rafId: null,
+
+      init() {
+        this.ctx = this.canvas.getContext("2d");
+        this.resize();
+        window.addEventListener("resize", () => this.resize());
+      },
+
+      resize() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        this.canvas.width = window.innerWidth * dpr;
+        this.canvas.height = window.innerHeight * dpr;
+        if (this.ctx) this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      },
+
+      burst(count = 45, originY = 0.55) {
+        const colors = ["#fde047", "#f59e0b", "#34d399", "#38bdf8", "#f43f5e", "#a78bfa", "#ffffff"];
+        const cx = window.innerWidth * 0.5;
+        const cy = window.innerHeight * originY;
+        for (let i = 0; i < count; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = 4 + Math.random() * 9;
+          this.particles.push({
+            x: cx + (Math.random() - 0.5) * 140,
+            y: cy + (Math.random() - 0.5) * 40,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 5.5,
+            size: 6 + Math.random() * 7,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            rotation: Math.random() * Math.PI,
+            vr: (Math.random() - 0.5) * 0.25,
+            life: 1,
+            shape: Math.random() > 0.35 ? "rect" : "circle"
+          });
+        }
+        if (!this.rafId) this.loop();
+      },
+
+      loop() {
+        const ctx = this.ctx;
+        ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+        this.particles.forEach((p) => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.26;
+          p.vx *= 0.99;
+          p.rotation += p.vr;
+          p.life -= 0.014;
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.life);
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rotation);
+          ctx.fillStyle = p.color;
+          if (p.shape === "circle") {
+            ctx.beginPath();
+            ctx.arc(0, 0, p.size / 2, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            ctx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.65);
+          }
+          ctx.restore();
+        });
+        this.particles = this.particles.filter((p) => p.life > 0 && p.y < window.innerHeight + 40);
+        if (this.particles.length > 0) {
+          this.rafId = requestAnimationFrame(() => this.loop());
+        } else {
+          ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+          this.rafId = null;
+        }
+      }
+    };
+
+    /* =====================================================================
+     * 7. MOTEUR DE RENDU SVG (Plan Cartésien 100% rigoureux & Grilles)
+     * ===================================================================== */
+    function renderCompassRose(cx, cy, r = 24, pulse = false) {
+      return `
+        <g transform="translate(${cx}, ${cy})" class="${pulse ? 'animate-pulse' : ''}" aria-label="Rose des vents">
+          ${pulse ? `<circle cx="0" cy="0" r="${r + 4}" fill="none" stroke="#f59e0b" stroke-width="3" class="svg-pulse-ring"/>` : ""}
+          <circle cx="0" cy="0" r="${r}" fill="#fffdf5" stroke="#b45309" stroke-width="2.2"/>
+          <circle cx="0" cy="0" r="${r - 4}" fill="none" stroke="#e2c792" stroke-width="1"/>
+          <!-- Aiguilles N / S / E / O -->
+          <polygon points="0,${-r + 5} 4.5,0 0,-3 -4.5,0" fill="#ef4444"/>
+          <polygon points="0,${r - 5} 4.5,0 0,3 -4.5,0" fill="#334155"/>
+          <polygon points="${r - 5},0 0,4.5 3,0 0,-4.5" fill="#0284c7"/>
+          <polygon points="${-r + 5},0 0,4.5 -3,0 0,-4.5" fill="#64748b"/>
+          <circle cx="0" cy="0" r="2.2" fill="#fbbf24" stroke="#451a03" stroke-width="1"/>
+          <!-- Étiquettes françaises exactes : N, S, E, O -->
+          <text x="0" y="${-r - 4}" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="11.5" font-weight="700" fill="#b91c1c">N</text>
+          <text x="0" y="${r + 12}" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="11.5" font-weight="700" fill="#334155">S</text>
+          <text x="${r + 9}" y="4" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="11.5" font-weight="700" fill="#0369a1">E</text>
+          <text x="${-r - 9}" y="4" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="11.5" font-weight="700" fill="#475569">O</text>
+        </g>
+      `;
+    }
+
+    function renderMapSVG(q, opts = { showHint: false, showFeedback: false, hoveredIconKey: null }) {
+      const W = 600, H = 490;
+      const svg = document.getElementById("map-svg");
+      let content = `
+        <defs>
+          <marker id="arrow-x" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#0369a1"/>
+          </marker>
+          <marker id="arrow-y" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#be123c"/>
+          </marker>
+          <marker id="arrow-path" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#d97706"/>
+          </marker>
+          <filter id="tok-shadow" x="-25%" y="-25%" width="150%" height="150%">
+            <feDropShadow dx="0" dy="1.8" stdDeviation="1.6" flood-color="#451a03" flood-opacity="0.28"/>
+          </filter>
+        </defs>
+      `;
+
+      // Fond parchment + vagues subtiles autour
+      content += `<rect x="0" y="0" width="${W}" height="${H}" rx="16" fill="#e0f2fe"/>`;
+      content += `<path d="M22 44 Q42 36 62 44 T102 44 M492 448 Q512 440 532 448 T572 448 M26 458 Q46 450 66 458" fill="none" stroke="#7dd3fc" stroke-width="2.5" stroke-linecap="round" opacity="0.8"/>`;
+
+      /* ---------------- MODE GRILLE ALPHANUMÉRIQUE ---------------- */
+      if (q.mode === "grid") {
+        const padLeft = 86, padRight = 98, padTop = 44, padBottom = 76;
+        const availW = W - padLeft - padRight;
+        const availH = H - padTop - padBottom;
+        const cellSize = Math.floor(Math.min(availW / q.cols, availH / q.rows));
+        const gridW = cellSize * q.cols;
+        const gridH = cellSize * q.rows;
+        const leftX = padLeft + (availW - gridW) / 2;
+        const topY = padTop + (availH - gridH) / 2;
+        const bottomY = topY + gridH;
+
+        const cellCenter = (cellStr) => {
+          const { col, row } = parseCell(cellStr);
+          return {
+            x: leftX + col * cellSize + cellSize / 2,
+            y: bottomY - row * cellSize + cellSize / 2,
+            rectX: leftX + col * cellSize,
+            rectY: bottomY - row * cellSize
+          };
+        };
+
+        // Contour sable sous la grille
+        content += `<rect x="${leftX - 8}" y="${topY - 8}" width="${gridW + 16}" height="${gridH + 16}" rx="14" fill="#d9b97e" stroke="#92400e" stroke-width="2.5"/>`;
+
+        // Cases en damier doux sable/crème
+        for (let r = 1; r <= q.rows; r++) {
+          for (let c = 0; c < q.cols; c++) {
+            const x = leftX + c * cellSize;
+            const y = bottomY - r * cellSize;
+            const isAlt = (r + c) % 2 === 0;
+            content += `<rect x="${x}" y="${y}" width="${cellSize}" height="${cellSize}" fill="${isAlt ? '#fff8e7' : '#f4e4bd'}" stroke="#c49a5c" stroke-width="1.5"/>`;
+          }
+        }
+
+        // Indice visuel sur grille
+        if (opts.showHint && q.hintHighlight) {
+          const h = q.hintHighlight;
+          if (h.type === "axes-grid") {
+            content += `<rect x="${leftX}" y="${bottomY + 6}" width="${gridW}" height="34" rx="8" fill="none" stroke="#f59e0b" stroke-width="3" stroke-dasharray="6 4"/>`;
+            content += `<rect x="${leftX - 42}" y="${topY}" width="34" height="${gridH}" rx="8" fill="none" stroke="#f59e0b" stroke-width="3" stroke-dasharray="6 4"/>`;
+          } else if (h.type === "col-row-guide") {
+            const pt = cellCenter(h.cell);
+            content += `<rect x="${pt.rectX}" y="${topY}" width="${cellSize}" height="${gridH}" fill="#38bdf8" opacity="0.22"/>`;
+            content += `<rect x="${leftX}" y="${pt.rectY}" width="${gridW}" height="${cellSize}" fill="#fb7185" opacity="0.22"/>`;
+          } else if (h.type === "cell-pulse") {
+            const pt = cellCenter(h.cell);
+            content += `<rect x="${pt.rectX + 3}" y="${pt.rectY + 3}" width="${cellSize - 6}" height="${cellSize - 6}" rx="8" fill="#fde047" opacity="0.45" stroke="#d97706" stroke-width="3"/>`;
+          }
+        }
+
+        // Rétroaction visuelle sur grille
+        if (opts.showFeedback && q.feedbackHighlight) {
+          const f = q.feedbackHighlight;
+          if (f.type === "cell") {
+            const pt = cellCenter(f.cell);
+            content += `<rect x="${pt.rectX + 2}" y="${pt.rectY + 2}" width="${cellSize - 4}" height="${cellSize - 4}" rx="8" fill="${f.color}" opacity="0.25" stroke="${f.color}" stroke-width="4"/>`;
+          } else if (f.type === "path-grid") {
+            const pts = f.cells.map(cellCenter);
+            const d = pts.map((p, i) => `${i === 0 ? "M" : "L"} ${p.x} ${p.y}`).join(" ");
+            content += `<path d="${d}" fill="none" stroke="${f.color}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" class="svg-dash-animate" marker-end="url(#arrow-path)"/>`;
+            const end = pts[pts.length - 1];
+            content += `<circle cx="${end.x}" cy="${end.y}" r="${cellSize * 0.42}" fill="none" stroke="#10b981" stroke-width="3.5"/>`;
+          }
+        }
+
+        // Étiquettes des colonnes (A, B, C...) en bas
+        for (let c = 0; c < q.cols; c++) {
+          const letter = String.fromCharCode(65 + c);
+          const cx = leftX + c * cellSize + cellSize / 2;
+          content += `
+            <rect x="${cx - 15}" y="${bottomY + 12}" width="30" height="28" rx="8" fill="#ffffff" stroke="#0369a1" stroke-width="2"/>
+            <text x="${cx}" y="${bottomY + 31}" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="16" font-weight="700" fill="#0369a1">${letter}</text>
+          `;
+        }
+        content += `<text x="${leftX + gridW / 2}" y="${bottomY + 60}" text-anchor="middle" font-family="Nunito, sans-serif" font-size="13.5" font-weight="800" fill="#075985">Colonnes (lettres →)</text>`;
+
+        // Étiquettes des rangées (1, 2, 3...) à gauche
+        for (let r = 1; r <= q.rows; r++) {
+          const cy = bottomY - r * cellSize + cellSize / 2;
+          content += `
+            <rect x="${leftX - 42}" y="${cy - 14}" width="28" height="28" rx="8" fill="#ffffff" stroke="#be123c" stroke-width="2"/>
+            <text x="${leftX - 28}" y="${cy + 5.5}" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="16" font-weight="700" fill="#be123c">${r}</text>
+          `;
+        }
+        content += `<text transform="translate(24, ${topY + gridH / 2}) rotate(-90)" text-anchor="middle" font-family="Nunito, sans-serif" font-size="13.5" font-weight="800" fill="#9f1239">Rangées (chiffres ↑)</text>`;
+
+        // Objets placés au centre des cases
+        q.items.forEach((it) => {
+          const pt = cellCenter(it.cell);
+          const def = ICONS[it.icon];
+          const isHl = opts.hoveredIconKey === `${it.icon}-${it.cell}`;
+          const iconSize = Math.min(44, cellSize * 0.66);
+          content += `
+            <g class="map-token ${isHl ? "is-highlighted" : ""}" data-key="${it.icon}-${it.cell}" transform="translate(${pt.x}, ${pt.y})" filter="url(#tok-shadow)">
+              <circle cx="0" cy="0" r="${iconSize * 0.52}" fill="#ffffff" stroke="${def.color}" stroke-width="2.2" opacity="0.96"/>
+              <g transform="translate(${-iconSize / 2}, ${-iconSize / 2}) scale(${iconSize / 32})">
+                ${def.svg}
+              </g>
+            </g>
+          `;
+        });
+
+        // Boussole N/S/E/O en haut à droite
+        if (q.showCompass) {
+          content += renderCompassRose(W - 52, 68, 23, opts.showHint && q.hintHighlight?.type === "compass-pulse");
+        }
+      }
+
+      /* ---------------- MODE PLAN CARTÉSIEN (1er QUADRANT) ---------------- */
+      else {
+        const stepsX = q.xMax / q.xStep;
+        const stepsY = q.yMax / q.yStep;
+        const padLeft = 92, padRight = 108, padTop = 64, padBottom = 80;
+        const availW = W - padLeft - padRight;
+        const availH = H - padTop - padBottom;
+        const cellSize = Math.min(availW / stepsX, availH / stepsY);
+        const gridW = cellSize * stepsX;
+        const gridH = cellSize * stepsY;
+        const originX = padLeft + (availW - gridW) / 2;
+        const topY = padTop + (availH - gridH) / 2;
+        const originY = topY + gridH;
+
+        const toPx = (x, y) => ({
+          px: originX + (x / q.xStep) * cellSize,
+          py: originY - (y / q.yStep) * cellSize
+        });
+
+        // Fond blanc net du quadrillage
+        content += `<rect x="${originX}" y="${topY}" width="${gridW}" height="${gridH}" fill="#fffdf8"/>`;
+
+        // Quadrillage intérieur exact
+        for (let i = 0; i <= stepsX; i++) {
+          const x = originX + i * cellSize;
+          content += `<line x1="${x}" y1="${topY}" x2="${x}" y2="${originY}" stroke="${i === 0 ? "#be123c" : "#cbd5e1"}" stroke-width="${i === 0 ? 3.2 : 1.5}"/>`;
+        }
+        for (let j = 0; j <= stepsY; j++) {
+          const y = originY - j * cellSize;
+          content += `<line x1="${originX}" y1="${y}" x2="${originX + gridW}" y2="${y}" stroke="${j === 0 ? "#0369a1" : "#cbd5e1"}" stroke-width="${j === 0 ? 3.2 : 1.5}"/>`;
+        }
+
+        // Flèches des axes x et y (prolongement propre hors du quadrillage)
+        const arrowXEnd = originX + gridW + 26;
+        const arrowYEnd = topY - 26;
+        content += `<line x1="${originX}" y1="${originY}" x2="${arrowXEnd}" y2="${originY}" stroke="#0369a1" stroke-width="3.6" marker-end="url(#arrow-x)"/>`;
+        content += `<line x1="${originX}" y1="${originY}" x2="${originX}" y2="${arrowYEnd}" stroke="#be123c" stroke-width="3.6" marker-end="url(#arrow-y)"/>`;
+
+        // Étiquettes des axes x et y
+        content += `
+          <rect x="${arrowXEnd + 6}" y="${originY - 14}" width="60" height="28" rx="9" fill="#0369a1"/>
+          <text x="${arrowXEnd + 36}" y="${originY + 5}" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="14" font-weight="700" fill="#ffffff">x (Est)</text>
+          <rect x="${originX - 42}" y="${arrowYEnd - 34}" width="84" height="26" rx="9" fill="#be123c"/>
+          <text x="${originX}" y="${arrowYEnd - 16}" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="13.5" font-weight="700" fill="#ffffff">y (Nord)</text>
+        `;
+
+        // Titres pédagogiques le long des axes
+        content += `<text x="${originX + gridW / 2}" y="${originY + 56}" text-anchor="middle" font-family="Nunito, sans-serif" font-size="13" font-weight="800" fill="#075985">Axe horizontal (abscisse x)</text>`;
+        content += `<text transform="translate(24, ${topY + gridH / 2}) rotate(-90)" text-anchor="middle" font-family="Nunito, sans-serif" font-size="13" font-weight="800" fill="#9f1239">Axe vertical (ordonnée y)</text>`;
+
+        // Graduations numériques et tirets sur l'axe x
+        const isScale2 = q.xStep === 2;
+        for (let i = 1; i <= stepsX; i++) {
+          const val = i * q.xStep;
+          const x = originX + i * cellSize;
+          content += `<line x1="${x}" y1="${originY - 5}" x2="${x}" y2="${originY + 5}" stroke="#0369a1" stroke-width="2.5"/>`;
+          if (isScale2) {
+            content += `<circle cx="${x}" cy="${originY + 26}" r="13" fill="#fef08a" stroke="#ca8a04" stroke-width="1.8"/>`;
+          }
+          content += `<text x="${x}" y="${originY + (isScale2 ? 31 : 27)}" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="${stepsX > 8 ? 14 : 15.5}" font-weight="700" fill="#0c4a6e">${val}</text>`;
+        }
+
+        // Graduations numériques et tirets sur l'axe y
+        for (let j = 1; j <= stepsY; j++) {
+          const val = j * q.yStep;
+          const y = originY - j * cellSize;
+          content += `<line x1="${originX - 5}" y1="${y}" x2="${originX + 5}" y2="${y}" stroke="#be123c" stroke-width="2.5"/>`;
+          if (isScale2) {
+            content += `<circle cx="${originX - 27}" cy="${y}" r="13" fill="#fef08a" stroke="#ca8a04" stroke-width="1.8"/>`;
+          }
+          content += `<text x="${originX - 27}" y="${y + 5.5}" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="15.5" font-weight="700" fill="#881337">${val}</text>`;
+        }
+
+        // Origine 0 clairement identifiée en diagonale bas-gauche
+        content += `
+          <circle cx="${originX - 22}" cy="${originY + 24}" r="12" fill="#fde68a" stroke="#b45309" stroke-width="1.8"/>
+          <text x="${originX - 22}" y="${originY + 29}" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="14" font-weight="700" fill="#78350f">0</text>
+        `;
+
+        // Segments fixes (ex: côtés du rectangle Q16, segment milieu Q19)
+        if (q.segments) {
+          q.segments.forEach((s) => {
+            const p1 = toPx(s.x1, s.y1);
+            const p2 = toPx(s.x2, s.y2);
+            content += `<line x1="${p1.px}" y1="${p1.py}" x2="${p2.px}" y2="${p2.py}" stroke="${s.color}" stroke-width="4" stroke-linecap="round" ${s.dashed ? 'stroke-dasharray="7 6"' : ""}/>`;
+          });
+        }
+
+        // Indices visuels sur le plan cartésien
+        if (opts.showHint && q.hintHighlight) {
+          const h = q.hintHighlight;
+          if (h.type === "cartesian-axes") {
+            content += `<line x1="${originX}" y1="${originY}" x2="${originX + gridW}" y2="${originY}" stroke="#f59e0b" stroke-width="7" opacity="0.5"/>`;
+            content += `<line x1="${originX}" y1="${originY}" x2="${originX}" y2="${topY}" stroke="#f59e0b" stroke-width="7" opacity="0.5"/>`;
+          } else if (h.type === "axis-y-guide") {
+            content += `<line x1="${originX}" y1="${originY}" x2="${originX}" y2="${topY}" stroke="#f43f5e" stroke-width="9" opacity="0.35"/>`;
+          } else if (h.type === "x-line") {
+            const p = toPx(h.x, 0);
+            content += `<line x1="${p.px}" y1="${originY}" x2="${p.px}" y2="${topY}" stroke="#0284c7" stroke-width="6" stroke-dasharray="8 6" opacity="0.65"/>`;
+          } else if (h.type === "point-pulse") {
+            const p = toPx(h.x, h.y);
+            content += `<circle cx="${p.px}" cy="${p.py}" r="18" fill="none" stroke="#f59e0b" stroke-width="4" class="svg-pulse-ring"/>`;
+          } else if (h.type === "diagonal-guide") {
+            const p1 = toPx(0, 0), p2 = toPx(Math.min(q.xMax, q.yMax), Math.min(q.xMax, q.yMax));
+            content += `<line x1="${p1.px}" y1="${p1.py}" x2="${p2.px}" y2="${p2.py}" stroke="#8b5cf6" stroke-width="3" stroke-dasharray="6 6" opacity="0.7"/>`;
+            content += `<text x="${p2.px - 6}" y="${p2.py + 16}" text-anchor="end" font-family="Nunito, sans-serif" font-size="11.5" font-weight="800" fill="#6d28d9">ligne x = y</text>`;
+          } else if (h.type === "midpoint-hint") {
+            const p1 = toPx(h.x1, h.y), p2 = toPx(h.x2, h.y);
+            content += `<line x1="${p1.px}" y1="${p1.py - 22}" x2="${p2.px}" y2="${p2.py - 22}" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="4 4"/>`;
+            content += `<rect x="${(p1.px + p2.px) / 2 - 34}" y="${p1.py - 46}" width="68" height="22" rx="6" fill="#fef08a" stroke="#ca8a04" stroke-width="1.5"/>`;
+            content += `<text x="${(p1.px + p2.px) / 2}" y="${p1.py - 31}" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="12" font-weight="700" fill="#78350f">6 unités</text>`;
+          }
+        }
+
+        // Rétroaction visuelle exacte (chemins L, segments, points trouvés)
+        if (opts.showFeedback && q.feedbackHighlight) {
+          const f = q.feedbackHighlight;
+          if (f.type === "l-guide") {
+            const p = toPx(f.x, f.y);
+            if (f.x > 0) content += `<line x1="${originX}" y1="${p.py}" x2="${p.px}" y2="${p.py}" stroke="#be123c" stroke-width="3.2" stroke-dasharray="6 5"/>`;
+            if (f.y > 0) content += `<line x1="${p.px}" y1="${originY}" x2="${p.px}" y2="${p.py}" stroke="#0369a1" stroke-width="3.2" stroke-dasharray="6 5"/>`;
+            content += `<circle cx="${p.px}" cy="${p.py}" r="22" fill="none" stroke="${f.color}" stroke-width="4"/>`;
+          } else if (f.type === "path-cartesian") {
+            const pts = f.pts.map((pt) => toPx(pt.x, pt.y));
+            const d = pts.map((p, i) => `${i === 0 ? "M" : "L"} ${p.px} ${p.py}`).join(" ");
+            content += `<path d="${d}" fill="none" stroke="${f.color}" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" class="svg-dash-animate" marker-end="url(#arrow-path)"/>`;
+            if (f.altPts) {
+              const alts = f.altPts.map((pt) => toPx(pt.x, pt.y));
+              const d2 = alts.map((p, i) => `${i === 0 ? "M" : "L"} ${p.px} ${p.py}`).join(" ");
+              content += `<path d="${d2}" fill="none" stroke="#10b981" stroke-width="3.5" stroke-dasharray="6 5" opacity="0.85"/>`;
+            }
+          } else if (f.type === "rect-complete") {
+            const pts = f.pts.map((pt) => toPx(pt.x, pt.y));
+            const d = pts.map((p, i) => `${i === 0 ? "M" : "L"} ${p.px} ${p.py}`).join(" ");
+            content += `<path d="${d}" fill="none" stroke="${f.color}" stroke-width="4" stroke-dasharray="7 5"/>`;
+            const t = toPx(f.target.x, f.target.y);
+            content += `<circle cx="${t.px}" cy="${t.py}" r="14" fill="${f.color}" stroke="#065f46" stroke-width="3"/>`;
+            content += `<text x="${t.px}" y="${t.py + 5}" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="14" font-weight="700" fill="#fff">4</text>`;
+          } else if (f.type === "line-between") {
+            const p1 = toPx(f.x1, f.y1), p2 = toPx(f.x2, f.y2);
+            content += `<line x1="${p1.px}" y1="${p1.py}" x2="${p2.px}" y2="${p2.py}" stroke="${f.color}" stroke-width="6" opacity="0.6" stroke-linecap="round"/>`;
+          } else if (f.type === "point-highlight") {
+            const p = toPx(f.x, f.y);
+            content += `<circle cx="${p.px}" cy="${p.py}" r="20" fill="#fde047" opacity="0.5" stroke="${f.color}" stroke-width="3.5"/>`;
+            if (f.showIcon && ICONS[f.showIcon]) {
+              const s = 26;
+              content += `<g transform="translate(${p.px - s/2}, ${p.py - s/2}) scale(${s/32})">${ICONS[f.showIcon].svg}</g>`;
+            }
+          }
+        }
+
+        // Points / objets exactement centrés sur les intersections (px, py)
+        const tokR = Math.min(17.5, Math.max(12.5, cellSize * 0.34));
+        q.items.forEach((it) => {
+          const { px, py } = toPx(it.x, it.y);
+          const def = ICONS[it.icon];
+          const key = `${it.icon}-${it.x}-${it.y}`;
+          const isHl = opts.hoveredIconKey === key;
+          const iconSize = tokR * 1.62;
+          content += `
+            <g class="map-token ${isHl ? "is-highlighted" : ""}" data-key="${key}" transform="translate(${px}, ${py})" filter="url(#tok-shadow)">
+              <!-- Petits repères en croix alignés exactement sur les lignes du quadrillage -->
+              <line x1="${-tokR - 4}" y1="0" x2="${tokR + 4}" y2="0" stroke="#475569" stroke-width="1.5" opacity="0.65"/>
+              <line x1="0" y1="${-tokR - 4}" x2="0" y2="${tokR + 4}" stroke="#475569" stroke-width="1.5" opacity="0.65"/>
+              <circle cx="0" cy="0" r="${tokR}" fill="#ffffff" stroke="${def.color}" stroke-width="2.6"/>
+              <g transform="translate(${-iconSize / 2}, ${-iconSize / 2}) scale(${iconSize / 32})">
+                ${def.svg}
+              </g>
+            </g>
+          `;
+        });
+
+        // Boussole N/S/E/O en haut à droite
+        if (q.showCompass) {
+          content += renderCompassRose(W - 50, 62, 22, opts.showHint && q.hintHighlight?.type === "compass-pulse");
+        }
+      }
+
+      svg.innerHTML = content;
+    }
+
+    /* =====================================================================
+     * 8. LOGIQUE DU JEU & GESTION D'ÉTAT (Anti-crash, Anti-double-clic)
+     * ===================================================================== */
+    const state = {
+      currentIndex: 0,
+      score: 0,
+      streak: 0,
+      bestStreak: 0,
+      hintsUsed: 0,
+      hintOpenForCurrent: false,
+      answered: false,
+      locked: false,
+      lastIslandId: -1,
+      history: [],         // { question, selected, isCorrect, usedHint }
+      shuffledChoices: []  // choix mélangés pour la question courante
+    };
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    /* Éléments DOM */
+    const els = {
+      startScreen: document.getElementById("start-screen"),
+      gameContainer: document.getElementById("game-container"),
+      victoryScreen: document.getElementById("victory-screen"),
+      hudIslandName: document.getElementById("hud-island-name"),
+      hudConcept: document.getElementById("hud-concept"),
+      hudScore: document.getElementById("hud-score"),
+      hudStreak: document.getElementById("hud-streak"),
+      hudStreakBox: document.getElementById("hud-streak-box"),
+      hudProgressLabel: document.getElementById("hud-progress-label"),
+      hudProgressFill: document.getElementById("hud-progress-fill"),
+      hudProgressShip: document.getElementById("hud-progress-ship"),
+      mapTitle: document.getElementById("map-title"),
+      mapModeBadge: document.getElementById("map-mode-badge"),
+      mapScaleBadge: document.getElementById("map-scale-badge"),
+      mapLegend: document.getElementById("map-legend"),
+      qNumberBadge: document.getElementById("q-number-badge"),
+      qSkillBadge: document.getElementById("q-skill-badge"),
+      qText: document.getElementById("q-text"),
+      btnHint: document.getElementById("btn-hint"),
+      btnHintLabel: document.getElementById("btn-hint-label"),
+      hintBox: document.getElementById("hint-box"),
+      choicesContainer: document.getElementById("choices-container"),
+      feedbackPanel: document.getElementById("feedback-panel"),
+      feedbackBox: document.getElementById("feedback-box"),
+      feedbackTitle: document.getElementById("feedback-title"),
+      feedbackText: document.getElementById("feedback-text"),
+      btnNext: document.getElementById("btn-next"),
+      btnNextLabel: document.getElementById("btn-next-label"),
+      soundIcon: document.getElementById("sound-icon"),
+      islandToast: document.getElementById("island-toast"),
+      islandToastIcon: document.getElementById("island-toast-icon"),
+      islandToastText: document.getElementById("island-toast-text"),
+      restartModal: document.getElementById("restart-modal"),
+      reviewModal: document.getElementById("review-modal"),
+      reviewList: document.getElementById("review-list")
+    };
+
+    let toastTimeout = null;
+    function showIslandToast(island) {
+      els.islandToastIcon.innerHTML = renderMiniIcon(island.icon, 24);
+      els.islandToastText.textContent = `Cap sur ${island.name} !`;
+      els.islandToast.classList.remove("opacity-0", "-translate-y-4");
+      els.islandToast.classList.add("opacity-100", "translate-y-0");
+      SoundManager.island();
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        els.islandToast.classList.add("opacity-0", "-translate-y-4");
+        els.islandToast.classList.remove("opacity-100", "translate-y-0");
+      }, 2600);
+    }
+
+    function updateHUD() {
+      const q = QUESTIONS[state.currentIndex];
+      const island = ISLANDS[q.island];
+      els.hudIslandName.textContent = island.name;
+      els.hudConcept.textContent = island.concept;
+      els.hudScore.textContent = state.score;
+      els.hudStreak.textContent = state.streak;
+
+      const pct = Math.min(100, Math.round(((state.currentIndex + (state.answered ? 1 : 0)) / QUESTIONS.length) * 100));
+      els.hudProgressLabel.textContent = `${state.currentIndex + 1} / ${QUESTIONS.length}`;
+      els.hudProgressFill.style.width = `${Math.max(4, pct)}%`;
+      els.hudProgressShip.style.left = `${Math.min(96, Math.max(3, pct))}%`;
+
+      document.querySelectorAll(".island-dot").forEach((dot) => {
+        const id = parseInt(dot.dataset.island, 10);
+        if (id < q.island) {
+          dot.className = "island-dot w-3 h-3 rounded-full bg-emerald-400 border border-emerald-700";
+        } else if (id === q.island) {
+          dot.className = "island-dot w-3.5 h-3.5 rounded-full bg-amber-400 border-2 border-amber-800 scale-110";
+        } else {
+          dot.className = "island-dot w-3 h-3 rounded-full bg-slate-200 border border-slate-400";
+        }
+      });
+    }
+
+    function renderLegend(q) {
+      els.mapLegend.innerHTML = "";
+      // Déduplique les drapeaux identiques pour Q16 tout en gardant un survol efficace
+      q.items.forEach((it) => {
+        const key = q.mode === "grid" ? `${it.icon}-${it.cell}` : `${it.icon}-${it.x}-${it.y}`;
+        const pill = document.createElement("button");
+        pill.type = "button";
+        pill.className = "legend-item bg-white border-2 border-amber-200 rounded-xl px-2.5 py-1 flex items-center gap-1.5 text-xs sm:text-sm font-bold text-slate-800 cursor-pointer";
+        pill.innerHTML = `${renderMiniIcon(it.icon, 20)}<span>${it.name}</span>`;
+
+        const highlight = () => {
+          document.querySelectorAll("#map-svg .map-token").forEach((tok) => {
+            tok.classList.toggle("is-highlighted", tok.dataset.key === key);
+          });
+        };
+        const clear = () => {
+          document.querySelectorAll("#map-svg .map-token").forEach((tok) => {
+            tok.classList.remove("is-highlighted");
+          });
+        };
+
+        pill.addEventListener("mouseenter", highlight);
+        pill.addEventListener("mouseleave", clear);
+        pill.addEventListener("focus", highlight);
+        pill.addEventListener("blur", clear);
+        pill.addEventListener("click", () => {
+          highlight();
+          setTimeout(clear, 900);
+        });
+        els.mapLegend.appendChild(pill);
+      });
+    }
+
+    function loadQuestion(index) {
+      state.currentIndex = index;
+      state.answered = false;
+      state.locked = false;
+      state.hintOpenForCurrent = false;
+
+      const q = QUESTIONS[index];
+      const island = ISLANDS[q.island];
+      if (state.lastIslandId !== q.island) {
+        if (state.lastIslandId !== -1) showIslandToast(island);
+        state.lastIslandId = q.island;
+      }
+
+      // Mise à jour carte & badges
+      els.mapTitle.innerHTML = `<span>🗺️</span> ${q.title}`;
+      if (q.mode === "grid") {
+        const lastCol = String.fromCharCode(64 + q.cols);
+        els.mapModeBadge.textContent = `Grille A–${lastCol} × 1–${q.rows}`;
+        els.mapScaleBadge.classList.add("hidden");
+      } else {
+        els.mapModeBadge.textContent = `Plan cartésien (0 à ${q.xMax}, 0 à ${q.yMax})`;
+        if (q.xStep > 1 || q.yStep > 1) {
+          els.mapScaleBadge.textContent = `⚠️ Bonds de ${q.xStep} !`;
+          els.mapScaleBadge.classList.remove("hidden");
+        } else {
+          els.mapScaleBadge.classList.add("hidden");
+        }
+      }
+
+      renderMapSVG(q, { showHint: false, showFeedback: false });
+      renderLegend(q);
+
+      // Mise à jour question
+      els.qNumberBadge.textContent = `Question ${index + 1} sur ${QUESTIONS.length}`;
+      els.qSkillBadge.textContent = q.skill;
+      els.qText.innerHTML = q.prompt;
+
+      // Réinitialisation indice
+      els.hintBox.classList.add("hidden");
+      els.hintBox.innerHTML = "";
+      els.btnHint.disabled = false;
+      els.btnHintLabel.textContent = "Afficher un indice";
+
+      // Réinitialisation rétroaction
+      els.feedbackPanel.classList.add("hidden");
+      els.feedbackPanel.classList.remove("flex");
+
+      // Génération des choix mélangés
+      state.shuffledChoices = shuffleArray(q.choices);
+      els.choicesContainer.innerHTML = "";
+      const letters = ["A", "B", "C", "D"];
+      state.shuffledChoices.forEach((choiceText, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "choice-btn w-full px-3.5 py-3 text-left flex items-center gap-3 font-extrabold text-slate-800 text-sm sm:text-base";
+        btn.dataset.choice = choiceText;
+        btn.innerHTML = `
+          <span class="w-8 h-8 rounded-lg bg-sky-100 border-2 border-sky-300 text-sky-900 font-display font-bold flex items-center justify-center shrink-0 text-sm">${letters[idx]}</span>
+          <span class="flex-1 leading-snug">${choiceText}</span>
+          <span class="choice-status text-lg shrink-0" aria-hidden="true"></span>
+        `;
+        btn.addEventListener("click", () => handleAnswer(choiceText, btn));
+        els.choicesContainer.appendChild(btn);
+      });
+
+      els.btnNextLabel.textContent = index === QUESTIONS.length - 1 ? "Découvrir le trésor" : "Question suivante";
+      updateHUD();
+    }
+
+    function toggleHint() {
+      if (state.answered || state.hintOpenForCurrent) return;
+      SoundManager.unlock();
+      SoundManager.hint();
+      const q = QUESTIONS[state.currentIndex];
+      state.hintOpenForCurrent = true;
+      state.hintsUsed += 1;
+
+      els.hintBox.innerHTML = `<span>💡 <strong>Indice :</strong> ${q.hint}</span>`;
+      els.hintBox.classList.remove("hidden");
+      els.btnHint.disabled = true;
+      els.btnHintLabel.textContent = "Indice affiché";
+
+      // Met à jour la carte SVG avec l'indice visuel
+      renderMapSVG(q, { showHint: true, showFeedback: false });
+    }
+
+    function handleAnswer(selectedChoice, clickedBtn) {
+      if (state.locked || state.answered) return;
+      state.locked = true;
+      state.answered = true;
+      SoundManager.unlock();
+
+      const q = QUESTIONS[state.currentIndex];
+      const isCorrect = selectedChoice === q.correct;
+
+      // Enregistre la réponse dans l'historique
+      state.history.push({
+        question: q,
+        selected: selectedChoice,
+        isCorrect,
+        usedHint: state.hintOpenForCurrent
+      });
+
+      // Mise à jour du score et de la série
+      if (isCorrect) {
+        state.score += 1;
+        state.streak += 1;
+        if (state.streak > state.bestStreak) state.bestStreak = state.streak;
+        SoundManager.correct();
+        Confetti.burst(state.streak >= 3 ? 65 : 32, 0.58);
+        els.hudStreakBox.classList.add("scale-110");
+        setTimeout(() => els.hudStreakBox.classList.remove("scale-110"), 320);
+      } else {
+        state.streak = 0;
+        SoundManager.wrong();
+      }
+
+      // Style des boutons QCM
+      document.querySelectorAll("#choices-container .choice-btn").forEach((btn) => {
+        btn.disabled = true;
+        const val = btn.dataset.choice;
+        const statusSpan = btn.querySelector(".choice-status");
+        if (val === q.correct) {
+          btn.classList.add("choice-correct");
+          statusSpan.textContent = "✅";
+        } else if (btn === clickedBtn && !isCorrect) {
+          btn.classList.add("choice-wrong");
+          statusSpan.textContent = "❌";
+        } else {
+          btn.classList.add("choice-dim");
+        }
+      });
+
+      // Désactive le bouton d'indice après la réponse
+      els.btnHint.disabled = true;
+
+      // Redessine le SVG avec la rétroaction graphique complète (chemins, guides L, surlignage)
+      renderMapSVG(q, { showHint: false, showFeedback: true });
+
+      // Affiche la boîte d'explication pédagogique
+      if (isCorrect) {
+        els.feedbackBox.className = "rounded-2xl p-3.5 sm:p-4 border-2 bg-emerald-50 border-emerald-400 text-sm sm:text-base leading-snug";
+        els.feedbackTitle.className = "font-display font-bold text-lg mb-1 flex items-center gap-2 text-emerald-900";
+        els.feedbackTitle.innerHTML = state.streak >= 3 ? `🎉 Bravo ! Série de ${state.streak} !` : "🎉 Exact ! Bien joué !";
+      } else {
+        els.feedbackBox.className = "rounded-2xl p-3.5 sm:p-4 border-2 bg-rose-50 border-rose-400 text-sm sm:text-base leading-snug";
+        els.feedbackTitle.className = "font-display font-bold text-lg mb-1 flex items-center gap-2 text-rose-900";
+        els.feedbackTitle.innerHTML = `🧭 Pas tout à fait… La bonne réponse est <span class="underline">${q.correct}</span>`;
+      }
+      els.feedbackText.innerHTML = q.explanation;
+      els.feedbackPanel.classList.remove("hidden");
+      els.feedbackPanel.classList.add("flex");
+
+      updateHUD();
+      // Scroll doux sur mobile vers l'explication
+      if (window.innerWidth < 1024) {
+        setTimeout(() => els.feedbackPanel.scrollIntoView({ behavior: "smooth", block: "nearest" }), 120);
+      }
+      state.locked = false;
+    }
+
+    function nextQuestion() {
+      if (state.locked || !state.answered) return;
+      SoundManager.click();
+      if (state.currentIndex + 1 < QUESTIONS.length) {
+        loadQuestion(state.currentIndex + 1);
+        if (window.innerWidth < 1024) {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+      } else {
+        showVictory();
+      }
+    }
+
+    function showVictory() {
+      els.gameContainer.classList.add("hidden");
+      els.victoryScreen.classList.remove("hidden");
+      SoundManager.victory();
+      Confetti.burst(110, 0.45);
+      setTimeout(() => Confetti.burst(70, 0.35), 480);
+
+      const pct = Math.round((state.score / QUESTIONS.length) * 100);
+      document.getElementById("stat-score").textContent = state.score;
+      document.getElementById("stat-percent").textContent = pct;
+      document.getElementById("stat-streak").textContent = state.bestStreak;
+      document.getElementById("stat-hints").textContent = state.hintsUsed;
+
+      let rank = "Matelot Curieux", msg = "Tu as complété toute l'aventure&nbsp;! Continue de pratiquer le repérage pour devenir imbattable.";
+      if (pct >= 90) {
+        rank = "🏆 Grand Capitaine du Cap-Math";
+        msg = "Extraordinaire&nbsp;! Tu maîtrises le plan cartésien et les cartes comme un vrai navigateur de légende&nbsp;!";
+      } else if (pct >= 75) {
+        rank = "⭐ Navigateur d'Élite";
+        msg = "Très beau travail&nbsp;! Tu sais déjà très bien lire les grilles et les coordonnées (x, y).";
+      } else if (pct >= 55) {
+        rank = "🧭 Quartier-Maître";
+        msg = "Bon cap&nbsp;! Révise les quelques erreurs dans ton journal de bord pour trouver tous les trésors la prochaine fois.";
+      }
+      document.getElementById("victory-rank").textContent = rank;
+      document.getElementById("victory-message").innerHTML = msg;
+
+      // Bilan par île
+      const breakdown = document.getElementById("victory-breakdown");
+      breakdown.innerHTML = "";
+      ISLANDS.forEach((isl) => {
+        const items = state.history.filter((h) => h.question.island === isl.id);
+        const good = items.filter((h) => h.isCorrect).length;
+        const barPct = Math.round((good / 5) * 100);
+        const card = document.createElement("div");
+        card.className = "bg-amber-50 border border-amber-200 rounded-xl p-3";
+        card.innerHTML = `
+          <div class="flex items-center justify-between text-xs sm:text-sm font-extrabold text-slate-800 mb-1.5">
+            <span class="flex items-center gap-1.5">${renderMiniIcon(isl.icon, 18)}<span>${isl.name}</span></span>
+            <span class="text-amber-900">${good} / 5</span>
+          </div>
+          <div class="w-full h-2.5 bg-white rounded-full border border-slate-200 overflow-hidden">
+            <div class="h-full rounded-full transition-all duration-700" style="width: ${barPct}%; background: ${isl.color};"></div>
+          </div>
+        `;
+        breakdown.appendChild(card);
+      });
+    }
+
+    function renderReviewList(onlyWrong = false) {
+      els.reviewList.innerHTML = "";
+      const entries = onlyWrong ? state.history.filter((h) => !h.isCorrect) : state.history;
+      if (entries.length === 0) {
+        els.reviewList.innerHTML = `
+          <div class="text-center py-8 text-emerald-800 font-display text-lg">
+            🎉 Aucune erreur&nbsp;! Tu as trouvé tous les trésors sans faute&nbsp;!
+          </div>
+        `;
+        return;
+      }
+      entries.forEach((entry) => {
+        const q = entry.question;
+        const card = document.createElement("div");
+        card.className = `rounded-2xl border-2 p-3 sm:p-3.5 text-sm ${entry.isCorrect ? "bg-emerald-50/70 border-emerald-300" : "bg-rose-50/80 border-rose-300"}`;
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2 mb-1">
+            <span class="font-display font-bold text-slate-900">Q${q.id}. ${q.title}</span>
+            <span class="text-xs font-extrabold px-2 py-0.5 rounded-full shrink-0 ${entry.isCorrect ? "bg-emerald-200 text-emerald-900" : "bg-rose-200 text-rose-900"}">
+              ${entry.isCorrect ? "✅ Réussi" : "❌ À revoir"}
+            </span>
+          </div>
+          <p class="font-bold text-slate-700 mb-1.5">${q.prompt}</p>
+          <div class="flex flex-wrap gap-x-4 gap-y-1 text-xs font-extrabold mb-1">
+            <span class="${entry.isCorrect ? "text-emerald-800" : "text-rose-800"}">Ta réponse : ${entry.selected}</span>
+            ${!entry.isCorrect ? `<span class="text-emerald-800">Bonne réponse : ${q.correct}</span>` : ""}
+            ${entry.usedHint ? `<span class="text-amber-800">💡 Indice utilisé</span>` : ""}
+          </div>
+          <p class="text-xs text-slate-600 font-semibold">${q.explanation}</p>
+        `;
+        els.reviewList.appendChild(card);
+      });
+    }
+
+    function startNewGame() {
+      SoundManager.unlock();
+      SoundManager.click();
+      state.currentIndex = 0;
+      state.score = 0;
+      state.streak = 0;
+      state.bestStreak = 0;
+      state.hintsUsed = 0;
+      state.history = [];
+      state.lastIslandId = -1;
+      els.startScreen.classList.add("hidden");
+      els.victoryScreen.classList.add("hidden");
+      els.restartModal.classList.add("hidden");
+      els.reviewModal.classList.add("hidden");
+      els.gameContainer.classList.remove("hidden");
+      loadQuestion(0);
+    }
+
+    /* =====================================================================
+     * 9. ÉCOUTEURS D'ÉVÉNEMENTS & RACCOURCIS CLAVIER
+     * ===================================================================== */
+    document.getElementById("btn-start").addEventListener("click", startNewGame);
+    document.getElementById("btn-replay").addEventListener("click", startNewGame);
+    document.getElementById("btn-hint").addEventListener("click", toggleHint);
+    document.getElementById("btn-next").addEventListener("click", nextQuestion);
+
+    document.getElementById("btn-sound").addEventListener("click", () => {
+      SoundManager.enabled = !SoundManager.enabled;
+      els.soundIcon.textContent = SoundManager.enabled ? "🔊" : "🔇";
+      if (SoundManager.enabled) {
+        SoundManager.unlock();
+        SoundManager.click();
+      }
+    });
+
+    // Confirmation personnalisée de recommencement (aucun confirm())
+    document.getElementById("btn-restart-hud").addEventListener("click", () => {
+      SoundManager.click();
+      els.restartModal.classList.remove("hidden");
+    });
+    document.getElementById("btn-cancel-restart").addEventListener("click", () => {
+      SoundManager.click();
+      els.restartModal.classList.add("hidden");
+    });
+    document.getElementById("btn-confirm-restart").addEventListener("click", startNewGame);
+
+    // Modale de révision
+    document.getElementById("btn-review").addEventListener("click", () => {
+      SoundManager.click();
+      renderReviewList(false);
+      document.getElementById("btn-filter-all").className = "text-xs font-extrabold px-3 py-1.5 rounded-full bg-amber-900 text-amber-100 border border-amber-950";
+      document.getElementById("btn-filter-wrong").className = "text-xs font-extrabold px-3 py-1.5 rounded-full bg-white text-rose-800 border border-rose-300";
+      els.reviewModal.classList.remove("hidden");
+    });
+    document.getElementById("btn-close-review").addEventListener("click", () => {
+      SoundManager.click();
+      els.reviewModal.classList.add("hidden");
+    });
+    document.getElementById("btn-filter-all").addEventListener("click", (e) => {
+      e.target.className = "text-xs font-extrabold px-3 py-1.5 rounded-full bg-amber-900 text-amber-100 border border-amber-950";
+      document.getElementById("btn-filter-wrong").className = "text-xs font-extrabold px-3 py-1.5 rounded-full bg-white text-rose-800 border border-rose-300";
+      renderReviewList(false);
+    });
+    document.getElementById("btn-filter-wrong").addEventListener("click", (e) => {
+      e.target.className = "text-xs font-extrabold px-3 py-1.5 rounded-full bg-rose-700 text-white border border-rose-900";
+      document.getElementById("btn-filter-all").className = "text-xs font-extrabold px-3 py-1.5 rounded-full bg-white text-amber-950 border border-amber-400";
+      renderReviewList(true);
+    });
+
+    // Fermeture des modales au clic en dehors
+    els.restartModal.addEventListener("click", (e) => {
+      if (e.target === els.restartModal) els.restartModal.classList.add("hidden");
+    });
+    els.reviewModal.addEventListener("click", (e) => {
+      if (e.target === els.reviewModal) els.reviewModal.classList.add("hidden");
+    });
+
+    // Raccourcis clavier (1–4, A–D, H, Entrée, Échap)
+    document.addEventListener("keydown", (e) => {
+      if (!els.restartModal.classList.contains("hidden") || !els.reviewModal.classList.contains("hidden")) {
+        if (e.key === "Escape") {
+          els.restartModal.classList.add("hidden");
+          els.reviewModal.classList.add("hidden");
+        }
+        return;
+      }
+      if (els.gameContainer.classList.contains("hidden")) {
+        if (e.key === "Enter" && !els.startScreen.classList.contains("hidden")) {
+          startNewGame();
+        }
+        return;
+      }
+
+      const key = e.key.toLowerCase();
+      if (!state.answered) {
+        const idxMap = { "1": 0, "2": 1, "3": 2, "4": 3, "a": 0, "b": 1, "c": 2, "d": 3 };
+        if (key in idxMap) {
+          const buttons = els.choicesContainer.querySelectorAll(".choice-btn");
+          const btn = buttons[idxMap[key]];
+          if (btn && !btn.disabled) btn.click();
+        } else if (key === "h") {
+          toggleHint();
+        }
+      } else if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        nextQuestion();
+      }
+    });
+
+    /* Initialisation au chargement de la page */
+    window.addEventListener("load", () => {
+      Confetti.init();
+      runMathQAValidation();
+    });
+  })();
+  </script>
+</body>
+</html>
